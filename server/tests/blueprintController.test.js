@@ -1,0 +1,1985 @@
+
+import test from "node:test";
+
+import assert from "node:assert/strict";
+
+import {
+    createGenerationHandlers
+} from "../controllers/blueprintController.js";
+
+
+// ==========================================
+// TEST CONSTANTS
+// ==========================================
+
+const USER_ID = "507f1f77bcf86cd799439011";
+
+const BLUEPRINT_ID = "507f1f77bcf86cd799439012";
+
+const OTHER_USER_ID = "507f1f77bcf86cd799439013";
+
+
+// ==========================================
+// MOCK REQUEST
+// ==========================================
+
+const createRequest = ({
+    userId = USER_ID,
+    blueprintId = BLUEPRINT_ID,
+    body = {}
+} = {}) => ({
+
+    user: userId
+        ? { _id: userId }
+        : undefined,
+
+    params: {
+        id: blueprintId
+    },
+
+    body
+});
+
+
+// ==========================================
+// MOCK RESPONSE
+// ==========================================
+
+const createResponse = () => ({
+
+    statusCode: 200,
+
+    body: null,
+
+    status(code) {
+
+        this.statusCode = code;
+
+        return this;
+    },
+
+    json(data) {
+
+        this.body = data;
+
+        return this;
+    }
+});
+
+
+// ==========================================
+// BLUEPRINT FIXTURE
+// ==========================================
+
+const createBlueprintFixture = (
+    overrides = {}
+) => ({
+
+    _id: BLUEPRINT_ID,
+
+    user: USER_ID,
+
+    title: "Test Blueprint",
+
+    buildingType: "residential",
+
+    status: "draft",
+
+    plot: {
+
+        unit: "ft",
+
+        roadEdgeIndex: 0,
+
+        boundary: [
+            { x: 0, y: 0 },
+            { x: 30, y: 0 },
+            { x: 30, y: 50 },
+            { x: 0, y: 50 }
+        ]
+    },
+
+    geometry: {
+
+        plotArea: 1500,
+
+        buildableArea: 1008,
+
+        setbackArea: 492,
+
+        buildablePercentage: 67.2,
+
+        buildableRegions: [
+
+            {
+                boundary: [
+                    { x: 3, y: 5 },
+                    { x: 27, y: 5 },
+                    { x: 27, y: 47 },
+                    { x: 3, y: 47 }
+                ],
+
+                holes: [],
+
+                area: 1008
+            }
+        ]
+    },
+
+    feasibilityReport: {
+
+        isValid: true,
+
+        isFeasible: true,
+
+        status: "feasible",
+
+        errors: [],
+
+        warnings: []
+    },
+
+    requirements: {
+
+        floors: 1,
+
+        spaces: [
+            {
+                spaceType: "bedroom",
+                quantity: 1,
+                minimumArea: 120
+            }
+        ]
+    },
+
+    generatedLayout: null,
+
+    validationReport: null,
+
+    qualityReport: null,
+
+    optimizationReport: null,
+
+    generationMetadata: null,
+
+    generationAttempts: [],
+
+    errorMessage: null,
+
+    ...overrides
+});
+
+
+// ==========================================
+// SUCCESSFUL GENERATION FIXTURE
+// ==========================================
+
+const createSuccessfulResult = (
+    overrides = {}
+) => ({
+
+    isSuccessful: true,
+
+    status: "valid",
+
+    generatedLayout: {
+
+        schemaVersion: "1.0",
+
+        unit: "ft",
+
+        floors: [
+
+            {
+                floorIndex: 0,
+
+                name: "Ground Floor",
+
+                floorHeight: 10,
+
+                spaces: [
+
+                    {
+                        id: "bedroom-1",
+
+                        spaceType: "bedroom",
+
+                        name: "Bedroom",
+
+                        boundary: [
+                            { x: 3, y: 5 },
+                            { x: 15, y: 5 },
+                            { x: 15, y: 15 },
+                            { x: 3, y: 15 }
+                        ],
+
+                        notes: ""
+                    }
+                ]
+            }
+        ],
+
+        designNotes: [],
+
+        assumptions: []
+    },
+
+    validationReport: {
+
+        isValid: true,
+
+        status: "valid",
+
+        errors: [],
+
+        warnings: []
+    },
+
+    qualityReport: {
+
+        isSuccessful: true,
+
+        qualityScore: 95,
+
+        qualityGrade: "excellent"
+    },
+
+    optimizationReport: {
+
+        enabled: true,
+
+        attempted: false,
+
+        attemptsUsed: 0,
+
+        status: "not_attempted",
+
+        selectedCandidate: "original"
+    },
+
+    metadata: {
+
+        provider: "gemini",
+
+        model: "mock-model",
+
+        totalAttempts: 1,
+
+        totalRequests: 1,
+
+        totalNetworkRetries: 0,
+
+        usage: {
+
+            inputTokens: 100,
+
+            outputTokens: 200,
+
+            thinkingTokens: 50,
+
+            totalTokens: 350
+        },
+
+        durationMs: 1000
+    },
+
+    attempts: [
+
+        {
+            attemptNumber: 1,
+
+            type: "initial",
+
+            status: "valid",
+
+            requests: 1
+        }
+    ],
+
+    failure: null,
+
+    ...overrides
+});
+
+
+// ==========================================
+// FAILED GENERATION FIXTURE
+// ==========================================
+
+const createFailedResult = (
+    overrides = {}
+) => ({
+
+    isSuccessful: false,
+
+    status: "generation_failed",
+
+    generatedLayout: null,
+
+    validationReport: null,
+
+    qualityReport: null,
+
+    optimizationReport: {
+
+        enabled: true,
+
+        attempted: false,
+
+        attemptsUsed: 0,
+
+        status: "not_attempted"
+    },
+
+    metadata: {
+
+        totalAttempts: 1,
+
+        totalRequests: 1,
+
+        totalNetworkRetries: 0,
+
+        usage: {
+            inputTokens: 0,
+            outputTokens: 0,
+            thinkingTokens: 0,
+            totalTokens: 0
+        }
+    },
+
+    attempts: [
+
+        {
+            attemptNumber: 1,
+
+            type: "initial",
+
+            status: "generation_failed",
+
+            requests: 1
+        }
+    ],
+
+    failure: {
+
+        message: "Mock provider failure.",
+
+        retryable: true
+    },
+
+    ...overrides
+});
+
+
+// ==========================================
+// MOCK DATABASE
+// ==========================================
+
+const createMockModel = (
+    initialBlueprint = createBlueprintFixture()
+) => {
+
+    let storedBlueprint = initialBlueprint
+        ? structuredClone(initialBlueprint)
+        : null;
+
+    const calls = {
+
+        findOne: [],
+
+        findOneAndUpdate: []
+    };
+
+
+    const matchesFilter = (filter) => {
+
+        if (!storedBlueprint) {
+
+            return false;
+        }
+
+        for (
+            const [key, value]
+            of Object.entries(filter)
+        ) {
+
+            if (
+                value &&
+                typeof value === "object" &&
+                Array.isArray(value.$in)
+            ) {
+
+                if (
+                    !value.$in.includes(
+                        storedBlueprint[key]
+                    )
+                ) {
+
+                    return false;
+                }
+
+            } else if (
+                String(storedBlueprint[key])
+                !== String(value)
+            ) {
+
+                return false;
+            }
+        }
+
+        return true;
+    };
+
+
+    const createDocument = () => {
+
+        if (!storedBlueprint) {
+
+            return null;
+        }
+
+        const snapshot =
+            structuredClone(storedBlueprint);
+
+        return {
+
+            ...snapshot,
+
+            toObject() {
+
+                return structuredClone(snapshot);
+            }
+        };
+    };
+
+
+    const model = {
+
+        async findOne(filter) {
+
+            calls.findOne.push(
+                structuredClone(filter)
+            );
+
+            return matchesFilter(filter)
+                ? createDocument()
+                : null;
+        },
+
+
+        async findOneAndUpdate(
+            filter,
+            update,
+            options
+        ) {
+
+            calls.findOneAndUpdate.push({
+
+                filter: structuredClone(filter),
+
+                update: structuredClone(update),
+
+                options: structuredClone(options)
+            });
+
+
+            if (!matchesFilter(filter)) {
+
+                return null;
+            }
+
+
+            const previousDocument =
+                createDocument();
+
+
+            // Simulate an atomic conditional update.
+
+            Object.assign(
+
+                storedBlueprint,
+
+                structuredClone(update.$set ?? {})
+            );
+
+            return options?.returnDocument === "after"
+
+                ? createDocument()
+
+                : previousDocument;
+        }
+    };
+
+
+    return {
+
+        model,
+
+        calls,
+
+        getStoredBlueprint() {
+
+            return storedBlueprint
+                ? structuredClone(storedBlueprint)
+                : null;
+        }
+    };
+};
+
+
+// ==========================================
+// TEST HARNESS
+// ==========================================
+
+const createHarness = ({
+
+    blueprint = createBlueprintFixture(),
+
+    result = createSuccessfulResult(),
+
+    generateImplementation
+
+} = {}) => {
+
+    const database = createMockModel(blueprint);
+
+    const generationCalls = [];
+
+
+    const generate = async (input, options) => {
+
+        generationCalls.push({
+
+            input: structuredClone(input),
+
+            options: structuredClone(options)
+        });
+
+
+        if (generateImplementation) {
+
+            return generateImplementation(
+                input,
+                options
+            );
+        }
+
+
+        return structuredClone(result);
+    };
+
+
+    const handlers = createGenerationHandlers({
+
+        model: database.model,
+
+        generate
+    });
+
+
+    return {
+
+        ...handlers,
+
+        ...database,
+
+        generationCalls
+    };
+};
+
+
+// ==========================================
+// GENERATION AUTHENTICATION TESTS
+// ==========================================
+
+test(
+    "1. Rejects unauthenticated generation requests",
+    async () => {
+
+        const harness = createHarness();
+
+        const req = createRequest({
+            userId: null
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(req, res);
+
+        assert.equal(res.statusCode, 401);
+
+        assert.equal(
+            harness.calls.findOne.length,
+            0
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "2. Rejects invalid blueprint IDs",
+    async () => {
+
+        const harness = createHarness();
+
+        const req = createRequest({
+            blueprintId: "invalid-id"
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(req, res);
+
+        assert.equal(res.statusCode, 400);
+
+        assert.equal(
+            harness.calls.findOne.length,
+            0
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "3. Rejects nonexistent blueprints",
+    async () => {
+
+        const harness = createHarness({
+            blueprint: null
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 404);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "4. Rejects generation for another user's blueprint",
+    async () => {
+
+        const harness = createHarness();
+
+        const req = createRequest({
+            userId: OTHER_USER_ID
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(req, res);
+
+        assert.equal(res.statusCode, 404);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "draft"
+        );
+    }
+);
+
+
+// ==========================================
+// COMPLETED BLUEPRINT PROTECTION
+// ==========================================
+
+test(
+    "5. Reuses a completed valid blueprint",
+    async () => {
+
+        const result = createSuccessfulResult();
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+
+                status: "completed",
+
+                generatedLayout:
+                    result.generatedLayout,
+
+                validationReport:
+                    result.validationReport
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            res.body.reusedExistingLayout,
+            true
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+
+        assert.equal(
+            harness.calls.findOneAndUpdate.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "6. Rejects inconsistent completed blueprint data",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+
+                status: "completed",
+
+                generatedLayout: null,
+
+                validationReport: null
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 409);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+// ==========================================
+// GENERATION STATUS PROTECTION
+// ==========================================
+
+for (
+    const [index, status]
+    of ["queued", "generating", "validating"].entries()
+) {
+
+    test(
+        `${7 + index}. Rejects generation while status is ${status}`,
+        async () => {
+
+            const harness = createHarness({
+
+                blueprint: createBlueprintFixture({
+                    status
+                })
+            });
+
+            const res = createResponse();
+
+            await harness.generateBlueprint(
+                createRequest(),
+                res
+            );
+
+            assert.equal(res.statusCode, 409);
+
+            assert.equal(
+                harness.generationCalls.length,
+                0
+            );
+
+            assert.equal(
+                harness.calls.findOneAndUpdate.length,
+                0
+            );
+        }
+    );
+}
+
+
+// ==========================================
+// PREREQUISITE VALIDATION
+// ==========================================
+
+test(
+    "10. Rejects missing buildable geometry",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+                geometry: null
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 422);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "11. Rejects infeasible requirements",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+
+                feasibilityReport: {
+
+                    isValid: true,
+
+                    isFeasible: false
+                }
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 422);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "12. Rejects missing feasibility report",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+                feasibilityReport: null
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 422);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "13. Allows valid feasibility with an uncertain result",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+
+                feasibilityReport: {
+
+                    isValid: true,
+
+                    isFeasible: null,
+
+                    status: "warning"
+                }
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+    }
+);
+
+
+// ==========================================
+// SUCCESSFUL GENERATION
+// ==========================================
+
+test(
+    "14. Successfully generates and completes a blueprint",
+    async () => {
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            res.body.reusedExistingLayout,
+            false
+        );
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "completed"
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+    }
+);
+
+
+test(
+    "15. Persists all generation reports and metadata",
+    async () => {
+
+        const result = createSuccessfulResult();
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+
+        assert.deepEqual(
+            stored.generatedLayout,
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+            stored.validationReport,
+            result.validationReport
+        );
+
+        assert.deepEqual(
+            stored.qualityReport,
+            result.qualityReport
+        );
+
+        assert.deepEqual(
+            stored.optimizationReport,
+            result.optimizationReport
+        );
+
+        assert.deepEqual(
+            stored.generationMetadata,
+            result.metadata
+        );
+
+        assert.deepEqual(
+            stored.generationAttempts,
+            result.attempts
+        );
+
+        assert.equal(
+            stored.errorMessage,
+            null
+        );
+    }
+);
+
+
+test(
+    "16. Uses server-controlled AI request limits",
+    async () => {
+
+        const harness = createHarness();
+
+        const req = createRequest({
+
+            body: {
+
+                maxAttempts: 100,
+
+                maxNetworkRetries: 100,
+
+                optimization: {
+                    maxOptimizationAttempts: 100
+                }
+            }
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(req, res);
+
+        assert.equal(res.statusCode, 200);
+
+        const options =
+            harness.generationCalls[0].options;
+
+        assert.equal(options.maxAttempts, 2);
+
+        assert.equal(options.maxNetworkRetries, 0);
+
+        assert.equal(
+            options.optimization.enabled,
+            true
+        );
+
+        assert.equal(
+            options.optimization.maxOptimizationAttempts,
+            1
+        );
+
+        assert.equal(
+            options.optimization.minimumQualityScoreImprovement,
+            2
+        );
+
+        assert.equal(
+            options.optimization.minimumCirculationImprovement,
+            2
+        );
+
+        assert.equal(
+            options.optimization.severeCirculationPercentage,
+            20
+        );
+    }
+);
+
+
+test(
+    "17. Acquires the generation lock before calling AI",
+    async () => {
+
+        let harness;
+
+        harness = createHarness({
+
+            generateImplementation: async () => {
+
+                assert.equal(
+                    harness.getStoredBlueprint().status,
+                    "generating"
+                );
+
+                return createSuccessfulResult();
+            }
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const lock =
+            harness.calls.findOneAndUpdate[0];
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            lock.filter._id,
+            BLUEPRINT_ID
+        );
+
+        assert.equal(
+            lock.filter.user,
+            USER_ID
+        );
+
+        assert.deepEqual(
+            lock.filter.status.$in,
+            ["draft", "failed"]
+        );
+
+        assert.equal(
+            lock.update.$set.status,
+            "generating"
+        );
+
+        assert.equal(
+            lock.options.runValidators,
+            true
+        );
+    }
+);
+
+
+// ==========================================
+// OPTIMIZATION FALLBACK
+// ==========================================
+
+test(
+    "18. Preserves the valid original after rejected optimization",
+    async () => {
+
+        const result = createSuccessfulResult({
+
+            optimizationReport: {
+
+                enabled: true,
+
+                attempted: true,
+
+                attemptsUsed: 1,
+
+                status: "rejected",
+
+                selectedCandidate: "original"
+            }
+        });
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(stored.status, "completed");
+
+        assert.equal(
+            stored.optimizationReport.status,
+            "rejected"
+        );
+
+        assert.deepEqual(
+            stored.generatedLayout,
+            result.generatedLayout
+        );
+    }
+);
+
+
+test(
+    "19. Completes generation when optimization fails but original is valid",
+    async () => {
+
+        const result = createSuccessfulResult({
+
+            optimizationReport: {
+
+                enabled: true,
+
+                attempted: true,
+
+                attemptsUsed: 1,
+
+                status: "failed",
+
+                selectedCandidate: "original",
+
+                failure: {
+                    message: "Mock optimization failure"
+                }
+            }
+        });
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "completed"
+        );
+
+        assert.equal(
+            harness.getStoredBlueprint()
+                .optimizationReport.status,
+            "failed"
+        );
+    }
+);
+
+
+// ==========================================
+// PROVIDER AND VALIDATION FAILURES
+// ==========================================
+
+test(
+    "20. Handles retryable Gemini failure with HTTP 503",
+    async () => {
+
+        const harness = createHarness({
+
+            result: createFailedResult()
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 503);
+
+        assert.equal(res.body.retryable, true);
+
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.generatedLayout, null);
+
+        assert.ok(stored.errorMessage);
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+    }
+);
+
+
+test(
+    "21. Handles non-retryable provider failure with HTTP 502",
+    async () => {
+
+        const harness = createHarness({
+
+            result: createFailedResult({
+
+                failure: {
+
+                    message: "Mock authentication failure",
+
+                    retryable: false
+                }
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 502);
+
+        assert.equal(res.body.retryable, false);
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "failed"
+        );
+    }
+);
+
+
+test(
+    "22. Never saves an invalid layout as completed",
+    async () => {
+
+        const result = createSuccessfulResult({
+
+            validationReport: {
+
+                isValid: false,
+
+                status: "invalid",
+
+                errors: ["Mock overlapping rooms"],
+
+                warnings: []
+            }
+        });
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 422);
+
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.generatedLayout, null);
+
+        assert.equal(
+            stored.validationReport.isValid,
+            false
+        );
+    }
+);
+
+
+test(
+    "23. Preserves failure diagnostics",
+    async () => {
+
+        const result = createFailedResult();
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 503);
+
+        assert.deepEqual(
+            stored.generationMetadata,
+            result.metadata
+        );
+
+        assert.deepEqual(
+            stored.generationAttempts,
+            result.attempts
+        );
+
+        assert.deepEqual(
+            stored.optimizationReport,
+            result.optimizationReport
+        );
+    }
+);
+
+
+test(
+    "24. Releases the generation lock after unexpected AI exception",
+    async () => {
+
+        const harness = createHarness({
+
+            generateImplementation: async () => {
+
+                throw new Error(
+                    "Mock unexpected generation error"
+                );
+            }
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 500);
+
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.generatedLayout, null);
+
+        assert.ok(stored.errorMessage);
+    }
+);
+
+
+test(
+    "25. Allows retrying a failed blueprint",
+    async () => {
+
+        const harness = createHarness({
+
+            blueprint: createBlueprintFixture({
+
+                status: "failed",
+
+                errorMessage: "Previous failure",
+
+                generationAttempts: [
+                    { status: "generation_failed" }
+                ]
+            })
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(stored.status, "completed");
+
+        assert.equal(stored.errorMessage, null);
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+
+        assert.deepEqual(
+            harness.calls.findOneAndUpdate[0]
+                .update.$set.generationAttempts,
+            []
+        );
+    }
+);
+
+
+// ==========================================
+// CONCURRENCY PROTECTION
+// ==========================================
+
+test(
+    "26. Prevents two simultaneous generation requests",
+    async () => {
+
+        let releaseGeneration;
+
+        let signalStarted;
+
+        const generationGate = new Promise(
+            resolve => {
+                releaseGeneration = resolve;
+            }
+        );
+
+        const generationStarted = new Promise(
+            resolve => {
+                signalStarted = resolve;
+            }
+        );
+
+
+        const harness = createHarness({
+
+            generateImplementation: async () => {
+
+                signalStarted();
+
+                await generationGate;
+
+                return createSuccessfulResult();
+            }
+        });
+
+
+        const firstResponse = createResponse();
+
+        const secondResponse = createResponse();
+
+
+        const firstRequest =
+            harness.generateBlueprint(
+
+                createRequest(),
+
+                firstResponse
+            );
+
+
+        try {
+
+            await generationStarted;
+
+            await harness.generateBlueprint(
+
+                createRequest(),
+
+                secondResponse
+            );
+
+            assert.equal(
+                secondResponse.statusCode,
+                409
+            );
+
+            assert.equal(
+                harness.generationCalls.length,
+                1
+            );
+
+        } finally {
+
+            releaseGeneration();
+
+            await firstRequest;
+        }
+
+
+        assert.equal(
+            firstResponse.statusCode,
+            200
+        );
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "completed"
+        );
+    }
+);
+
+
+test(
+    "27. Atomic lock rejects requests that both initially read draft status",
+    async () => {
+
+        const harness = createHarness();
+
+        const originalFindOne =
+            harness.model.findOne;
+
+        let reads = 0;
+
+        let releaseReads;
+
+        const readBarrier = new Promise(
+            resolve => {
+                releaseReads = resolve;
+            }
+        );
+
+
+        harness.model.findOne = async filter => {
+
+            const snapshot =
+                await originalFindOne(filter);
+
+            reads++;
+
+            if (reads === 2) {
+
+                releaseReads();
+            }
+
+            await readBarrier;
+
+            return snapshot;
+        };
+
+
+        const firstResponse = createResponse();
+
+        const secondResponse = createResponse();
+
+
+        await Promise.all([
+
+            harness.generateBlueprint(
+                createRequest(),
+                firstResponse
+            ),
+
+            harness.generateBlueprint(
+                createRequest(),
+                secondResponse
+            )
+        ]);
+
+
+        const statuses = [
+
+            firstResponse.statusCode,
+
+            secondResponse.statusCode
+
+        ].sort((a, b) => a - b);
+
+
+        assert.deepEqual(statuses, [200, 409]);
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+
+        assert.equal(
+            harness.getStoredBlueprint().status,
+            "completed"
+        );
+    }
+);
+
+
+// ==========================================
+// RETRIEVAL TESTS
+// ==========================================
+
+test(
+    "28. Retrieves an owned blueprint without AI generation",
+    async () => {
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(
+            res.body.blueprint._id,
+            BLUEPRINT_ID
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+
+        assert.equal(
+            harness.calls.findOneAndUpdate.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "29. Rejects unauthenticated retrieval",
+    async () => {
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+
+            createRequest({
+                userId: null
+            }),
+
+            res
+        );
+
+        assert.equal(res.statusCode, 401);
+
+        assert.equal(
+            harness.calls.findOne.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "30. Rejects retrieval with invalid blueprint ID",
+    async () => {
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+
+            createRequest({
+                blueprintId: "invalid-id"
+            }),
+
+            res
+        );
+
+        assert.equal(res.statusCode, 400);
+
+        assert.equal(
+            harness.calls.findOne.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "31. Prevents retrieval of another user's blueprint",
+    async () => {
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+
+            createRequest({
+                userId: OTHER_USER_ID
+            }),
+
+            res
+        );
+
+        assert.equal(res.statusCode, 404);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+test(
+    "32. Returns 404 for nonexistent blueprint retrieval",
+    async () => {
+
+        const harness = createHarness({
+            blueprint: null
+        });
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 404);
+    }
+);
+
+
+test(
+    "33. Handles unexpected database retrieval failure",
+    async () => {
+
+        const harness = createHarness();
+
+        harness.model.findOne = async () => {
+
+            throw new Error(
+                "Mock database failure"
+            );
+        };
+
+        const res = createResponse();
+
+        await harness.getBlueprint(
+            createRequest(),
+            res
+        );
+
+        assert.equal(res.statusCode, 500);
+
+        assert.equal(
+            harness.generationCalls.length,
+            0
+        );
+    }
+);
+
+
+// ==========================================
+// PERSISTENCE FAILURE TESTS
+// ==========================================
+
+test(
+    "34. Releases generation lock when final persistence fails",
+    async () => {
+
+        const harness = createHarness();
+
+        const originalUpdate =
+            harness.model.findOneAndUpdate;
+
+        let updateCount = 0;
+
+
+        harness.model.findOneAndUpdate =
+            async (...args) => {
+
+                updateCount++;
+
+                if (updateCount === 2) {
+
+                    throw new Error(
+                        "Mock final persistence failure"
+                    );
+                }
+
+                return originalUpdate(...args);
+            };
+
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            res
+        );
+
+        const stored =
+            harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 500);
+
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.generatedLayout, null);
+
+        assert.ok(stored.generationMetadata);
+
+        assert.equal(updateCount, 3);
+    }
+);
+
+
+test(
+    "35. Reuses the saved layout on subsequent generation requests",
+    async () => {
+
+        const harness = createHarness();
+
+        const firstResponse = createResponse();
+
+        const secondResponse = createResponse();
+
+
+        await harness.generateBlueprint(
+
+            createRequest(),
+
+            firstResponse
+        );
+
+
+        await harness.generateBlueprint(
+
+            createRequest(),
+
+            secondResponse
+        );
+
+
+        assert.equal(firstResponse.statusCode, 200);
+
+        assert.equal(secondResponse.statusCode, 200);
+
+        assert.equal(
+            firstResponse.body.reusedExistingLayout,
+            false
+        );
+
+        assert.equal(
+            secondResponse.body.reusedExistingLayout,
+            true
+        );
+
+        assert.equal(
+            harness.generationCalls.length,
+            1
+        );
+
+        assert.deepEqual(
+
+            firstResponse.body.blueprint.generatedLayout,
+
+            secondResponse.body.blueprint.generatedLayout
+        );
+    }
+);
+

@@ -380,8 +380,27 @@ const blueprintSchema = new mongoose.Schema({
     errorMessage: {
         type: String,
         default: null
-    }
+    },
 
+    qualityReport: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
+
+    optimizationReport: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
+
+    generationMetadata: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
+
+    generationAttempts: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+    },
 }, {
     timestamps: true
 });

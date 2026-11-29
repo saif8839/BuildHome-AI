@@ -1,3 +1,4 @@
+
 import Ajv from "ajv";
 
 import {
@@ -17,7 +18,9 @@ import {
 
 // Initialize JSON Schema validator.
 const ajv = new Ajv({
+
     allErrors: true,
+
     strict: true
 });
 
@@ -33,6 +36,7 @@ const validateGeneratedLayoutSchema = (layout) => {
 
     const isValid = validateSchema(layout);
 
+
     const errors = isValid
 
         ? []
@@ -44,7 +48,9 @@ const validateGeneratedLayoutSchema = (layout) => {
 
 
     return {
+
         isValid,
+
         errors
     };
 };
@@ -78,13 +84,34 @@ const parseAIResponse = (responseText) => {
 
 
 // Generate a conceptual blueprint layout.
-const generateBlueprintLayout = async (blueprint) => {
+const generateBlueprintLayout = async (
 
-    // Prepare blueprint instructions.
+    blueprint,
+
+    {
+        correction = null,
+
+        allowInvalidSchema = false
+
+    } = {}
+
+) => {
+
+    // Prepare initial or correction instructions.
     const {
+
         systemPrompt,
+
         userPrompt
-    } = buildBlueprintPrompt(blueprint);
+
+    } = buildBlueprintPrompt(
+
+        blueprint,
+
+        {
+            correction
+        }
+    );
 
 
     // Initialize Gemini.
@@ -115,6 +142,7 @@ const generateBlueprintLayout = async (blueprint) => {
     const finishReason =
         response.candidates?.[0]?.finishReason;
 
+
     if (
         finishReason &&
         finishReason !== "STOP"
@@ -134,13 +162,26 @@ const generateBlueprintLayout = async (blueprint) => {
 
     // Independently validate the generated structure.
     const schemaValidation =
-        validateGeneratedLayoutSchema(generatedLayout);
+        validateGeneratedLayoutSchema(
+            generatedLayout
+        );
 
 
-    if (!schemaValidation.isValid) {
+    // Preserve strict schema validation by default.
+    // The orchestration service may explicitly receive
+    // an invalid candidate for correction.
+    if (
+
+        !schemaValidation.isValid &&
+
+        !allowInvalidSchema
+
+    ) {
 
         throw new Error(
-            `AI layout schema validation failed: ${schemaValidation.errors.join("; ")
+
+            `AI layout schema validation failed: ${
+                schemaValidation.errors.join("; ")
             }`
         );
     }
@@ -159,21 +200,29 @@ const generateBlueprintLayout = async (blueprint) => {
 
             model,
 
+            generationType: correction
+                ? "correction"
+                : "initial",
+
             finishReason: finishReason ?? null,
 
             usage: {
 
                 inputTokens:
-                    response.usageMetadata?.promptTokenCount ?? 0,
+                    response.usageMetadata
+                        ?.promptTokenCount ?? 0,
 
                 outputTokens:
-                    response.usageMetadata?.candidatesTokenCount ?? 0,
+                    response.usageMetadata
+                        ?.candidatesTokenCount ?? 0,
 
                 thinkingTokens:
-                    response.usageMetadata?.thoughtsTokenCount ?? 0,
+                    response.usageMetadata
+                        ?.thoughtsTokenCount ?? 0,
 
                 totalTokens:
-                    response.usageMetadata?.totalTokenCount ?? 0
+                    response.usageMetadata
+                        ?.totalTokenCount ?? 0
             },
 
             generatedAt: new Date().toISOString()
@@ -183,6 +232,8 @@ const generateBlueprintLayout = async (blueprint) => {
 
 
 export {
+
     generateBlueprintLayout,
+
     validateGeneratedLayoutSchema
 };

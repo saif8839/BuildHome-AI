@@ -156,6 +156,7 @@ const blueprint = {
 const result = buildBlueprintPrompt(blueprint);
 
 
+
 console.log("\n========== SYSTEM PROMPT ==========\n");
 
 console.log(result.systemPrompt);
@@ -180,3 +181,145 @@ console.log({
         result.systemPrompt.length +
         result.userPrompt.length
 });
+
+
+// Test targeted correction prompt generation.
+const correction = {
+
+    previousLayout: {
+
+        schemaVersion: "1.0",
+
+        unit: "ft",
+
+        floors: [
+
+            {
+                floorIndex: 0,
+
+                name: "Ground Floor",
+
+                floorHeight: 10,
+
+                spaces: [
+
+                    {
+                        id: "bedroom-1",
+
+                        spaceType: "bedroom",
+
+                        name: "Bedroom 1",
+
+                        boundary: [
+                            { x: 3, y: 5 },
+                            { x: 13, y: 5 },
+                            { x: 13, y: 19 },
+                            { x: 3, y: 19 }
+                        ],
+
+                        notes: ""
+                    },
+
+                    {
+                        id: "bedroom-2",
+
+                        spaceType: "bedroom",
+
+                        name: "Bedroom 2",
+
+                        boundary: [
+                            { x: 3, y: 15 },
+                            { x: 13, y: 15 },
+                            { x: 13, y: 29 },
+                            { x: 3, y: 29 }
+                        ],
+
+                        notes: ""
+                    }
+                ]
+            }
+        ],
+
+        designNotes: [],
+
+        assumptions: []
+    },
+
+    errors: [
+
+        "Bedroom 1 (bedroom-1) overlaps Bedroom 2 (bedroom-2) on floor 0 by 40 square ft.",
+
+        "Required living room, kitchen and bathroom spaces are missing."
+    ],
+
+    warnings: []
+};
+
+
+const correctionPrompt = buildBlueprintPrompt(
+
+    blueprint,
+
+    {
+        correction
+    }
+);
+
+
+console.log(
+    "\n========== CORRECTION PROMPT ==========\n"
+);
+
+console.log(correctionPrompt.userPrompt);
+
+
+// Verify that correction feedback is included.
+const correctionChecks = {
+
+    containsOriginalBlueprint:
+        correctionPrompt.userPrompt.includes(
+            "ORIGINAL BLUEPRINT DATA:"
+        ),
+
+    containsPreviousLayout:
+        correctionPrompt.userPrompt.includes(
+            JSON.stringify(correction.previousLayout)
+        ),
+
+    containsValidationErrors:
+        correction.errors.every(error =>
+            correctionPrompt.userPrompt.includes(error)
+        ),
+
+    requestsCompleteLayout:
+        correctionPrompt.userPrompt.includes(
+            "Return the complete corrected layout"
+        ),
+
+    systemPromptPreserved:
+        correctionPrompt.systemPrompt ===
+        buildBlueprintPrompt(blueprint).systemPrompt
+};
+
+
+console.log(
+    "\n========== CORRECTION PROMPT CHECKS ==========\n"
+);
+
+console.log(correctionChecks);
+
+
+if (
+    !Object.values(correctionChecks).every(Boolean)
+) {
+
+    throw new Error(
+        "Correction prompt verification failed."
+    );
+}
+
+
+
+console.log(
+    "\nCORRECTION PROMPT TEST PASSED"
+);

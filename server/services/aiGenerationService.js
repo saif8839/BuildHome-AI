@@ -1,4 +1,3 @@
-
 import Ajv from "ajv";
 
 import {
@@ -16,7 +15,10 @@ import {
 } from "./blueprintPromptService.js";
 
 
-// Initialize JSON Schema validator.
+// ==========================================
+// INITIALIZE JSON SCHEMA VALIDATOR
+// ==========================================
+
 const ajv = new Ajv({
 
     allErrors: true,
@@ -26,12 +28,17 @@ const ajv = new Ajv({
 
 
 // Compile schema once and reuse the validator.
+
 const validateSchema = ajv.compile(
+
     generatedLayoutSchema
 );
 
 
-// Validate the structure of an AI-generated layout.
+// ==========================================
+// VALIDATE GENERATED LAYOUT SCHEMA
+// ==========================================
+
 const validateGeneratedLayoutSchema = (layout) => {
 
     const isValid = validateSchema(layout);
@@ -56,15 +63,22 @@ const validateGeneratedLayoutSchema = (layout) => {
 };
 
 
-// Parse Gemini's JSON response.
+// ==========================================
+// PARSE AI RESPONSE
+// ==========================================
+
 const parseAIResponse = (responseText) => {
 
     if (
+
         typeof responseText !== "string" ||
+
         !responseText.trim()
+
     ) {
 
         throw new Error(
+
             "AI returned an empty response."
         );
     }
@@ -77,27 +91,66 @@ const parseAIResponse = (responseText) => {
     } catch {
 
         throw new Error(
+
             "AI returned invalid JSON."
         );
     }
 };
 
 
-// Generate a conceptual blueprint layout.
+// ==========================================
+// GENERATE CONCEPTUAL BLUEPRINT LAYOUT
+// ==========================================
+
 const generateBlueprintLayout = async (
 
     blueprint,
 
     {
+
         correction = null,
 
+        optimization = null,
         allowInvalidSchema = false
 
-    } = {}
+    } = {},
+
+    dependencies = {}
 
 ) => {
 
-    // Prepare initial or correction instructions.
+    // ======================================
+    // VALIDATE GENERATION MODE
+    // ======================================
+
+    if (correction && optimization) {
+
+        throw new Error(
+
+            "Correction and optimization modes cannot be used together."
+        );
+    }
+
+
+    // ======================================
+    // IDENTIFY GENERATION TYPE
+    // ======================================
+
+    const generationType = optimization
+
+        ? "optimization"
+
+        : correction
+
+            ? "correction"
+
+            : "initial";
+
+
+    // ======================================
+    // PREPARE GENERATION PROMPT
+    // ======================================
+
     const {
 
         systemPrompt,
@@ -109,18 +162,29 @@ const generateBlueprintLayout = async (
         blueprint,
 
         {
-            correction
+
+            correction,
+
+            optimization
         }
     );
 
 
-    // Initialize Gemini.
-    const ai = getAIClient();
+    // ======================================
+    // INITIALIZE GEMINI
+    // ======================================
+    const ai = (
+        dependencies.getAIClient ?? getAIClient
+    )();
 
-    const model = getAIModel();
+    const model = (
+        dependencies.getAIModel ?? getAIModel
+    )();
 
+    // ======================================
+    // GENERATE STRUCTURED LAYOUT
+    // ======================================
 
-    // Generate structured layout.
     const response = await ai.models.generateContent({
 
         model,
@@ -138,38 +202,58 @@ const generateBlueprintLayout = async (
     });
 
 
-    // Verify that generation completed.
+    // ======================================
+    // VERIFY GENERATION COMPLETION
+    // ======================================
+
     const finishReason =
+
         response.candidates?.[0]?.finishReason;
 
 
     if (
+
         finishReason &&
+
         finishReason !== "STOP"
+
     ) {
 
         throw new Error(
+
             `AI generation ended with reason: ${finishReason}`
         );
     }
 
 
-    // Convert JSON response into a JavaScript object.
+    // ======================================
+    // PARSE GENERATED JSON
+    // ======================================
+
     const generatedLayout = parseAIResponse(
+
         response.text
     );
 
 
-    // Independently validate the generated structure.
+    // ======================================
+    // VALIDATE GENERATED SCHEMA
+    // ======================================
+
     const schemaValidation =
+
         validateGeneratedLayoutSchema(
+
             generatedLayout
         );
 
 
     // Preserve strict schema validation by default.
-    // The orchestration service may explicitly receive
-    // an invalid candidate for correction.
+    //
+    // The orchestration service may explicitly
+    // receive an invalid candidate for validation
+    // and deterministic local correction.
+
     if (
 
         !schemaValidation.isValid &&
@@ -180,14 +264,16 @@ const generateBlueprintLayout = async (
 
         throw new Error(
 
-            `AI layout schema validation failed: ${
-                schemaValidation.errors.join("; ")
+            `AI layout schema validation failed: ${schemaValidation.errors.join("; ")
             }`
         );
     }
 
 
-    // Return layout and generation metadata.
+    // ======================================
+    // RETURN GENERATED LAYOUT AND METADATA
+    // ======================================
+
     return {
 
         generatedLayout,
@@ -200,28 +286,34 @@ const generateBlueprintLayout = async (
 
             model,
 
-            generationType: correction
-                ? "correction"
-                : "initial",
+            generationType,
 
             finishReason: finishReason ?? null,
 
             usage: {
 
                 inputTokens:
+
                     response.usageMetadata
+
                         ?.promptTokenCount ?? 0,
 
                 outputTokens:
+
                     response.usageMetadata
+
                         ?.candidatesTokenCount ?? 0,
 
                 thinkingTokens:
+
                     response.usageMetadata
+
                         ?.thoughtsTokenCount ?? 0,
 
                 totalTokens:
+
                     response.usageMetadata
+
                         ?.totalTokenCount ?? 0
             },
 
@@ -230,6 +322,10 @@ const generateBlueprintLayout = async (
     };
 };
 
+
+// ==========================================
+// EXPORTS
+// ==========================================
 
 export {
 

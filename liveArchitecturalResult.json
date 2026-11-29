@@ -1,0 +1,4776 @@
+{
+  "httpStatus": 200,
+  "responseMessage": "Layout generated successfully. Architectural review is required.",
+  "blueprint": {
+    "_id": "6b0c0a7c803ec4c743a020ca",
+    "user": "6b0c0a7c803ec4c743a020c9",
+    "title": "Live Architectural Verification",
+    "buildingType": "residential",
+    "plot": {
+      "boundary": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 60
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "unit": "ft",
+      "roadEdgeIndex": 0
+    },
+    "setbacks": [
+      {
+        "edgeIndex": 0,
+        "distance": 5
+      },
+      {
+        "edgeIndex": 1,
+        "distance": 3
+      },
+      {
+        "edgeIndex": 2,
+        "distance": 3
+      },
+      {
+        "edgeIndex": 3,
+        "distance": 3
+      }
+    ],
+    "geometry": {
+      "plotArea": 2400,
+      "buildableArea": 1768,
+      "setbackArea": 632,
+      "buildablePercentage": 73.66666666666667,
+      "buildableRegions": [
+        {
+          "boundary": [
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 37,
+              "y": 5
+            },
+            {
+              "x": 37,
+              "y": 57
+            },
+            {
+              "x": 3,
+              "y": 57
+            }
+          ],
+          "holes": [],
+          "area": 1768
+        }
+      ]
+    },
+    "feasibilityReport": {
+      "isValid": true,
+      "isFeasible": true,
+      "status": "feasible",
+      "errors": [],
+      "warnings": [],
+      "unit": "ft",
+      "areaUnit": "ft²",
+      "floors": 1,
+      "infrastructureAllowance": 0.25,
+      "capacity": {
+        "buildableArea": 1768,
+        "totalFloorArea": 1768,
+        "infrastructureArea": 442,
+        "usableAreaPerFloor": 1326,
+        "totalUsableArea": 1326,
+        "largestRegionArea": 1768,
+        "largestUsableRegionArea": 1326
+      },
+      "requirementsSummary": {
+        "totalRequestedSpaces": 6,
+        "totalRequiredArea": 600,
+        "unspecifiedAreaSpaceCount": 0,
+        "unassignedSpaceCount": 6,
+        "unassignedRequiredArea": 600
+      },
+      "utilization": {
+        "grossUtilizationPercentage": 33.936652,
+        "usableUtilizationPercentage": 45.248869,
+        "remainingUsableArea": 726
+      },
+      "regionAnalysis": [
+        {
+          "regionIndex": 0,
+          "area": 1768,
+          "estimatedUsableArea": 1326
+        }
+      ],
+      "floorAnalysis": [
+        {
+          "floorIndex": 0,
+          "grossArea": 1768,
+          "estimatedUsableArea": 1326,
+          "preferredSpaceCount": 0,
+          "preferredRequiredArea": 0,
+          "remainingEstimatedArea": 1326
+        }
+      ],
+      "spaceAnalysis": [
+        {
+          "spaceType": "bedroom",
+          "quantity": 2,
+          "minimumArea": 120,
+          "totalMinimumArea": 240,
+          "preferredFloor": null,
+          "hasMinimumArea": true
+        },
+        {
+          "spaceType": "living room",
+          "quantity": 1,
+          "minimumArea": 180,
+          "totalMinimumArea": 180,
+          "preferredFloor": null,
+          "hasMinimumArea": true
+        },
+        {
+          "spaceType": "kitchen",
+          "quantity": 1,
+          "minimumArea": 100,
+          "totalMinimumArea": 100,
+          "preferredFloor": null,
+          "hasMinimumArea": true
+        },
+        {
+          "spaceType": "bathroom",
+          "quantity": 2,
+          "minimumArea": 40,
+          "totalMinimumArea": 80,
+          "preferredFloor": null,
+          "hasMinimumArea": true
+        }
+      ]
+    },
+    "requirements": {
+      "floors": 1,
+      "totalOccupancy": 4,
+      "spaces": [
+        {
+          "spaceType": "bedroom",
+          "quantity": 2,
+          "minimumArea": 120
+        },
+        {
+          "spaceType": "living room",
+          "quantity": 1,
+          "minimumArea": 180
+        },
+        {
+          "spaceType": "kitchen",
+          "quantity": 1,
+          "minimumArea": 100
+        },
+        {
+          "spaceType": "bathroom",
+          "quantity": 2,
+          "minimumArea": 40
+        }
+      ],
+      "specialRequirements": ""
+    },
+    "vastu": {
+      "enabled": false,
+      "priority": "balanced",
+      "spacePreferences": []
+    },
+    "preferences": "Design a practical single-floor house. Leave sufficient clearance between exterior room boundaries and the buildable boundary for physical wall thickness. Provide room areas larger than the minimum requirements to accommodate wall thickness and preserve net usable area. Provide shared walls between accessible rooms for interior doors. Ensure bedrooms, living rooms, kitchens and bathrooms have suitable exterior walls for windows. Provide direct access through public spaces or circulation areas. Do not use bedrooms or bathrooms as circulation routes. Prefer simple rectangular room geometry. Do not fill the entire buildable area unnecessarily.",
+    "jurisdiction": {
+      "country": "India",
+      "state": "Madhya Pradesh",
+      "city": "Rewa"
+    },
+    "status": "completed",
+    "generatedLayout": {
+      "schemaVersion": "1.0",
+      "unit": "ft",
+      "floors": [
+        {
+          "floorIndex": 0,
+          "name": "Ground Floor",
+          "floorHeight": 10,
+          "spaces": [
+            {
+              "id": "living_room_1",
+              "spaceType": "living room",
+              "name": "Living Room",
+              "boundary": [
+                {
+                  "x": 5,
+                  "y": 8
+                },
+                {
+                  "x": 23,
+                  "y": 8
+                },
+                {
+                  "x": 23,
+                  "y": 22
+                },
+                {
+                  "x": 5,
+                  "y": 22
+                }
+              ],
+              "notes": "Spacious front living area with direct south-facing entrance access."
+            },
+            {
+              "id": "kitchen_1",
+              "spaceType": "kitchen",
+              "name": "Kitchen",
+              "boundary": [
+                {
+                  "x": 23,
+                  "y": 8
+                },
+                {
+                  "x": 35,
+                  "y": 8
+                },
+                {
+                  "x": 35,
+                  "y": 22
+                },
+                {
+                  "x": 23,
+                  "y": 22
+                }
+              ],
+              "notes": "Kitchen positioned adjacent to the living room with direct exterior ventilation."
+            },
+            {
+              "id": "bedroom_1",
+              "spaceType": "bedroom",
+              "name": "Bedroom 1",
+              "boundary": [
+                {
+                  "x": 5,
+                  "y": 22
+                },
+                {
+                  "x": 19,
+                  "y": 22
+                },
+                {
+                  "x": 19,
+                  "y": 34
+                },
+                {
+                  "x": 5,
+                  "y": 34
+                }
+              ],
+              "notes": "Primary bedroom positioned off the central hallway."
+            },
+            {
+              "id": "hallway_1",
+              "spaceType": "corridor",
+              "name": "Central Hallway",
+              "boundary": [
+                {
+                  "x": 19,
+                  "y": 22
+                },
+                {
+                  "x": 23,
+                  "y": 22
+                },
+                {
+                  "x": 23,
+                  "y": 34
+                },
+                {
+                  "x": 19,
+                  "y": 34
+                }
+              ],
+              "notes": "Compact central hallway providing efficient access to bedrooms and bathrooms."
+            },
+            {
+              "id": "bathroom_1",
+              "spaceType": "bathroom",
+              "name": "Bathroom 1",
+              "boundary": [
+                {
+                  "x": 23,
+                  "y": 22
+                },
+                {
+                  "x": 35,
+                  "y": 22
+                },
+                {
+                  "x": 35,
+                  "y": 28
+                },
+                {
+                  "x": 23,
+                  "y": 28
+                }
+              ],
+              "notes": "Common bathroom accessible from the central hallway."
+            },
+            {
+              "id": "bathroom_2",
+              "spaceType": "bathroom",
+              "name": "Bathroom 2",
+              "boundary": [
+                {
+                  "x": 23,
+                  "y": 28
+                },
+                {
+                  "x": 35,
+                  "y": 28
+                },
+                {
+                  "x": 35,
+                  "y": 34
+                },
+                {
+                  "x": 23,
+                  "y": 34
+                }
+              ],
+              "notes": "Second bathroom accessible from the central hallway."
+            },
+            {
+              "id": "bedroom_2",
+              "spaceType": "bedroom",
+              "name": "Bedroom 2",
+              "boundary": [
+                {
+                  "x": 5,
+                  "y": 34
+                },
+                {
+                  "x": 23,
+                  "y": 34
+                },
+                {
+                  "x": 23,
+                  "y": 48
+                },
+                {
+                  "x": 5,
+                  "y": 48
+                }
+              ],
+              "notes": "Secondary bedroom located towards the quiet rear of the home."
+            }
+          ]
+        }
+      ],
+      "designNotes": [
+        "All requested rooms fit comfortably within the buildable boundary while leaving buffer space for structural walls.",
+        "Horizontal circulation area is 48 sq ft out of 1032 sq ft total built area (approx 4.65%), well within the 10% target.",
+        "All bedrooms and living spaces have exterior wall exposure for windows and natural ventilation."
+      ],
+      "assumptions": [
+        "Assumed standard floor-to-floor height of 10 feet.",
+        "Layout footprint placed conservatively within the buildable polygon to accommodate wall thickness and exterior clearances."
+      ]
+    },
+    "validationReport": {
+      "isValid": true,
+      "status": "valid",
+      "errors": [],
+      "warnings": [],
+      "floorAnalysis": [
+        {
+          "floorIndex": 0,
+          "name": "Ground Floor",
+          "spaceCount": 7,
+          "buildableArea": 1768,
+          "totalSpaceArea": 1032,
+          "occupiedArea": 1032,
+          "nonCirculationArea": 984,
+          "estimatedUsableArea": 1326,
+          "remainingArea": 736,
+          "utilizationPercentage": 58.371041
+        }
+      ],
+      "spaceAnalysis": [
+        {
+          "id": "living_room_1",
+          "name": "Living Room",
+          "spaceType": "living room",
+          "floorIndex": 0,
+          "area": 252,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "kitchen_1",
+          "name": "Kitchen",
+          "spaceType": "kitchen",
+          "floorIndex": 0,
+          "area": 168,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "bedroom_1",
+          "name": "Bedroom 1",
+          "spaceType": "bedroom",
+          "floorIndex": 0,
+          "area": 168,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "hallway_1",
+          "name": "Central Hallway",
+          "spaceType": "corridor",
+          "floorIndex": 0,
+          "area": 48,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "bathroom_1",
+          "name": "Bathroom 1",
+          "spaceType": "bathroom",
+          "floorIndex": 0,
+          "area": 72,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "bathroom_2",
+          "name": "Bathroom 2",
+          "spaceType": "bathroom",
+          "floorIndex": 0,
+          "area": 72,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        },
+        {
+          "id": "bedroom_2",
+          "name": "Bedroom 2",
+          "spaceType": "bedroom",
+          "floorIndex": 0,
+          "area": 252,
+          "isInsideBuildableRegion": true,
+          "isValid": true
+        }
+      ],
+      "requirementAnalysis": [
+        {
+          "spaceType": "living room",
+          "requiredQuantity": 1,
+          "satisfiedQuantity": 1,
+          "missingQuantity": 0,
+          "minimumArea": 180,
+          "preferredFloor": null,
+          "assignedSpaceIds": [
+            "living_room_1"
+          ],
+          "isSatisfied": true
+        },
+        {
+          "spaceType": "bedroom",
+          "requiredQuantity": 2,
+          "satisfiedQuantity": 2,
+          "missingQuantity": 0,
+          "minimumArea": 120,
+          "preferredFloor": null,
+          "assignedSpaceIds": [
+            "bedroom_1",
+            "bedroom_2"
+          ],
+          "isSatisfied": true
+        },
+        {
+          "spaceType": "kitchen",
+          "requiredQuantity": 1,
+          "satisfiedQuantity": 1,
+          "missingQuantity": 0,
+          "minimumArea": 100,
+          "preferredFloor": null,
+          "assignedSpaceIds": [
+            "kitchen_1"
+          ],
+          "isSatisfied": true
+        },
+        {
+          "spaceType": "bathroom",
+          "requiredQuantity": 2,
+          "satisfiedQuantity": 2,
+          "missingQuantity": 0,
+          "minimumArea": 40,
+          "preferredFloor": null,
+          "assignedSpaceIds": [
+            "bathroom_1",
+            "bathroom_2"
+          ],
+          "isSatisfied": true
+        }
+      ]
+    },
+    "errorMessage": null,
+    "qualityReport": {
+      "isSuccessful": true,
+      "status": "evaluated",
+      "qualityScore": 100,
+      "qualityGrade": "excellent",
+      "errors": [],
+      "warnings": [],
+      "recommendations": [],
+      "floorAnalysis": [
+        {
+          "floorIndex": 0,
+          "name": "Ground Floor",
+          "buildableArea": 1768,
+          "occupiedArea": 1032,
+          "unallocatedArea": 736,
+          "horizontalCirculationArea": 48,
+          "horizontalCirculationPercentage": 4.651163,
+          "verticalCirculationArea": 0,
+          "verticalCirculationPercentage": 0,
+          "otherSpaceArea": 984,
+          "circulationStatus": "within_target",
+          "targetCirculationArea": 103.2,
+          "theoreticalAreaSavings": 0,
+          "classificationIssueCount": 0,
+          "roomProportionIssueCount": 0,
+          "qualityScore": 100,
+          "qualityGrade": "excellent",
+          "penalties": {
+            "circulation": 0,
+            "roomProportions": 0,
+            "classification": 0
+          }
+        }
+      ],
+      "spaceAnalysis": [
+        {
+          "id": "living_room_1",
+          "name": "Living Room",
+          "spaceType": "living room",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 252,
+          "dimensions": {
+            "width": 18,
+            "length": 14,
+            "shorterSide": 14,
+            "longerSide": 18,
+            "boundingBoxArea": 252,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 1.285714
+          },
+          "proportionCheckPerformed": true,
+          "issues": []
+        },
+        {
+          "id": "kitchen_1",
+          "name": "Kitchen",
+          "spaceType": "kitchen",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 168,
+          "dimensions": {
+            "width": 12,
+            "length": 14,
+            "shorterSide": 12,
+            "longerSide": 14,
+            "boundingBoxArea": 168,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 1.166667
+          },
+          "proportionCheckPerformed": true,
+          "issues": []
+        },
+        {
+          "id": "bedroom_1",
+          "name": "Bedroom 1",
+          "spaceType": "bedroom",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 168,
+          "dimensions": {
+            "width": 14,
+            "length": 12,
+            "shorterSide": 12,
+            "longerSide": 14,
+            "boundingBoxArea": 168,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 1.166667
+          },
+          "proportionCheckPerformed": true,
+          "issues": []
+        },
+        {
+          "id": "hallway_1",
+          "name": "Central Hallway",
+          "spaceType": "corridor",
+          "floorIndex": 0,
+          "category": "horizontal_circulation",
+          "area": 48,
+          "dimensions": {
+            "width": 4,
+            "length": 12,
+            "shorterSide": 4,
+            "longerSide": 12,
+            "boundingBoxArea": 48,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 3
+          },
+          "proportionCheckPerformed": false,
+          "issues": []
+        },
+        {
+          "id": "bathroom_1",
+          "name": "Bathroom 1",
+          "spaceType": "bathroom",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 72,
+          "dimensions": {
+            "width": 12,
+            "length": 6,
+            "shorterSide": 6,
+            "longerSide": 12,
+            "boundingBoxArea": 72,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 2
+          },
+          "proportionCheckPerformed": false,
+          "issues": []
+        },
+        {
+          "id": "bathroom_2",
+          "name": "Bathroom 2",
+          "spaceType": "bathroom",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 72,
+          "dimensions": {
+            "width": 12,
+            "length": 6,
+            "shorterSide": 6,
+            "longerSide": 12,
+            "boundingBoxArea": 72,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 2
+          },
+          "proportionCheckPerformed": false,
+          "issues": []
+        },
+        {
+          "id": "bedroom_2",
+          "name": "Bedroom 2",
+          "spaceType": "bedroom",
+          "floorIndex": 0,
+          "category": "other",
+          "area": 252,
+          "dimensions": {
+            "width": 18,
+            "length": 14,
+            "shorterSide": 14,
+            "longerSide": 18,
+            "boundingBoxArea": 252,
+            "rectangularity": 1,
+            "isAxisAlignedRectangle": true,
+            "aspectRatio": 1.285714
+          },
+          "proportionCheckPerformed": true,
+          "issues": []
+        }
+      ],
+      "summary": {
+        "totalFloors": 1,
+        "totalSpaces": 7,
+        "totalBuildableArea": 1768,
+        "totalOccupiedArea": 1032,
+        "totalUnallocatedArea": 736,
+        "totalHorizontalCirculationArea": 48,
+        "horizontalCirculationPercentage": 4.651163,
+        "totalVerticalCirculationArea": 0,
+        "verticalCirculationPercentage": 0,
+        "totalCirculationPercentage": 4.651163,
+        "totalOtherSpaceArea": 984,
+        "totalClassificationIssues": 0,
+        "totalRoomProportionIssues": 0,
+        "totalWarnings": 0,
+        "totalRecommendations": 0
+      },
+      "options": {
+        "targetCirculationPercentage": 10,
+        "maxCirculationPercentage": 15,
+        "severeCirculationPercentage": 20,
+        "targetRoomAspectRatio": 2,
+        "maxRoomAspectRatio": 2.5,
+        "circulationPenaltyPerPercent": 2,
+        "maxCirculationPenalty": 40,
+        "roomProportionPenalty": 5,
+        "classificationPenalty": 5,
+        "maxClassificationPenalty": 15,
+        "maxRoomProportionPenalty": 25
+      }
+    },
+    "optimizationReport": {
+      "enabled": false,
+      "attempted": false,
+      "attemptsUsed": 0,
+      "status": "not_attempted",
+      "eligibility": {
+        "isEligible": false,
+        "reason": "optimization_disabled",
+        "message": "Automatic quality optimization is disabled.",
+        "severeFloors": [],
+        "errors": [],
+        "options": {
+          "enabled": false,
+          "maxOptimizationAttempts": 1,
+          "minimumQualityScoreImprovement": 2,
+          "minimumCirculationImprovement": 2,
+          "severeCirculationPercentage": 20
+        }
+      },
+      "comparison": null,
+      "selectedCandidate": "original",
+      "failure": null
+    },
+    "architecturalReport": {
+      "isSuccessful": true,
+      "status": "requires_architectural_review",
+      "schemaVersion": "1.0",
+      "unit": "ft",
+      "areaUnit": "ft2",
+      "isRenderable": true,
+      "isReadyForBlueprint": false,
+      "isStructurallyVerified": false,
+      "isBuildingCodeVerified": false,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "INACCESSIBLE_SPACE",
+          "floorIndex": 0,
+          "spaceId": "hallway_1",
+          "message": "No valid door access route was generated."
+        },
+        {
+          "code": "INACCESSIBLE_SPACE",
+          "floorIndex": 0,
+          "spaceId": "bathroom_2",
+          "message": "No valid door access route was generated."
+        },
+        {
+          "code": "INACCESSIBLE_SPACE",
+          "floorIndex": 0,
+          "spaceId": "bedroom_2",
+          "message": "No valid door access route was generated."
+        },
+        {
+          "code": "BUILDING_SPACE_INACCESSIBLE",
+          "spaceId": "bathroom_2",
+          "message": "No connected route exists from the ground-floor entrance."
+        },
+        {
+          "code": "BUILDING_SPACE_INACCESSIBLE",
+          "spaceId": "bedroom_2",
+          "message": "No connected route exists from the ground-floor entrance."
+        },
+        {
+          "code": "BUILDING_SPACE_INACCESSIBLE",
+          "spaceId": "hallway_1",
+          "message": "No connected route exists from the ground-floor entrance."
+        }
+      ],
+      "readiness": {
+        "hasValidWallGeometry": true,
+        "hasFloorConnectivity": false,
+        "hasBuildingConnectivity": false,
+        "hasRequiredWindows": true,
+        "hasValidVerticalAccess": true
+      },
+      "blueprint": {
+        "schemaVersion": "1.0",
+        "buildingType": "residential",
+        "unit": "ft",
+        "areaUnit": "ft2",
+        "coordinateSystem": {
+          "xAxis": "east",
+          "yAxis": "north",
+          "zAxis": "up",
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "plot": {
+          "boundary": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 40,
+              "y": 0
+            },
+            {
+              "x": 40,
+              "y": 60
+            },
+            {
+              "x": 0,
+              "y": 60
+            }
+          ],
+          "roadEdgeIndex": 0,
+          "setbacks": [
+            {
+              "edgeIndex": 0,
+              "distance": 5
+            },
+            {
+              "edgeIndex": 1,
+              "distance": 3
+            },
+            {
+              "edgeIndex": 2,
+              "distance": 3
+            },
+            {
+              "edgeIndex": 3,
+              "distance": 3
+            }
+          ],
+          "area": 2400
+        },
+        "buildableGeometry": {
+          "area": 1768,
+          "regions": [
+            {
+              "boundary": [
+                {
+                  "x": 3,
+                  "y": 5
+                },
+                {
+                  "x": 37,
+                  "y": 5
+                },
+                {
+                  "x": 37,
+                  "y": 57
+                },
+                {
+                  "x": 3,
+                  "y": 57
+                }
+              ],
+              "holes": [],
+              "area": 1768
+            }
+          ]
+        },
+        "floors": [
+          {
+            "floorIndex": 0,
+            "name": "Ground Floor",
+            "floorHeight": 10,
+            "walls": [
+              {
+                "id": "floor-0-wall-1",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 8
+                },
+                "end": {
+                  "x": 5,
+                  "y": 22
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "living_room_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "living_room_1",
+                    "spaceName": "Living Room",
+                    "spaceType": "living room",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 14,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 8
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 8
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 22
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 22
+                  }
+                ],
+                "grossFootprintArea": 10.5,
+                "grossVolume": 105,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 22.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 22.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 7.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-2",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 8
+                },
+                "end": {
+                  "x": 23,
+                  "y": 8
+                },
+                "length": 18,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "living_room_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "living_room_1",
+                    "spaceName": "Living Room",
+                    "spaceType": "living room",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-2-opening-1",
+                    "wallId": "floor-0-wall-2",
+                    "floorIndex": 0,
+                    "type": "door",
+                    "subtype": "main_entrance",
+                    "width": 3.5,
+                    "height": 7,
+                    "sillHeight": 0,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 7.25,
+                    "endOffset": 10.75,
+                    "start": {
+                      "x": 12.25,
+                      "y": 8
+                    },
+                    "end": {
+                      "x": 15.75,
+                      "y": 8
+                    },
+                    "center": {
+                      "x": 14,
+                      "y": 8
+                    },
+                    "boundary": [
+                      {
+                        "x": 12.25,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 15.75,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 15.75,
+                        "y": 7.625
+                      },
+                      {
+                        "x": 12.25,
+                        "y": 7.625
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "living_room_1"
+                    ],
+                    "connectsToExterior": true,
+                    "isStructurallyVerified": false
+                  },
+                  {
+                    "id": "floor-0-wall-2-opening-2",
+                    "wallId": "floor-0-wall-2",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "standard_window",
+                    "width": 4,
+                    "height": 4,
+                    "sillHeight": 3,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 1.625,
+                    "endOffset": 5.625,
+                    "start": {
+                      "x": 6.625,
+                      "y": 8
+                    },
+                    "end": {
+                      "x": 10.625,
+                      "y": 8
+                    },
+                    "center": {
+                      "x": 8.625,
+                      "y": 8
+                    },
+                    "boundary": [
+                      {
+                        "x": 6.625,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 10.625,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 10.625,
+                        "y": 7.625
+                      },
+                      {
+                        "x": 6.625,
+                        "y": 7.625
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "living_room_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 18,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 5,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 23,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 23,
+                    "y": 8.375
+                  }
+                ],
+                "grossFootprintArea": 13.5,
+                "grossVolume": 135,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 7.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-3",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 22
+                },
+                "end": {
+                  "x": 5,
+                  "y": 34
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bedroom_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_1",
+                    "spaceName": "Bedroom 1",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-3-opening-1",
+                    "wallId": "floor-0-wall-3",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "standard_window",
+                    "width": 4,
+                    "height": 4,
+                    "sillHeight": 3,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 4,
+                    "endOffset": 8,
+                    "start": {
+                      "x": 5,
+                      "y": 26
+                    },
+                    "end": {
+                      "x": 5,
+                      "y": 30
+                    },
+                    "center": {
+                      "x": 5,
+                      "y": 28
+                    },
+                    "boundary": [
+                      {
+                        "x": 4.625,
+                        "y": 26
+                      },
+                      {
+                        "x": 4.625,
+                        "y": 30
+                      },
+                      {
+                        "x": 5.375,
+                        "y": 30
+                      },
+                      {
+                        "x": 5.375,
+                        "y": 26
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bedroom_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 12,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 22
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 22
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 34
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 34
+                  }
+                ],
+                "grossFootprintArea": 9,
+                "grossVolume": 90,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 21.625
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 21.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-4",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 22
+                },
+                "end": {
+                  "x": 19,
+                  "y": 22
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bedroom_1",
+                  "living_room_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "living_room_1",
+                    "spaceName": "Living Room",
+                    "spaceType": "living room",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "bedroom_1",
+                    "spaceName": "Bedroom 1",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-4-opening-1",
+                    "wallId": "floor-0-wall-4",
+                    "floorIndex": 0,
+                    "type": "door",
+                    "subtype": "interior_door",
+                    "width": 3,
+                    "height": 7,
+                    "sillHeight": 0,
+                    "headHeight": 7,
+                    "wallThickness": 0.375,
+                    "startOffset": 5.5,
+                    "endOffset": 8.5,
+                    "start": {
+                      "x": 10.5,
+                      "y": 22
+                    },
+                    "end": {
+                      "x": 13.5,
+                      "y": 22
+                    },
+                    "center": {
+                      "x": 12,
+                      "y": 22
+                    },
+                    "boundary": [
+                      {
+                        "x": 10.5,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 13.5,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 13.5,
+                        "y": 21.8125
+                      },
+                      {
+                        "x": 10.5,
+                        "y": 21.8125
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bedroom_1",
+                      "living_room_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 5,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 19,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 19,
+                    "y": 22.1875
+                  }
+                ],
+                "grossFootprintArea": 5.25,
+                "grossVolume": 52.5,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 21.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-5",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 34
+                },
+                "end": {
+                  "x": 5,
+                  "y": 48
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bedroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_2",
+                    "spaceName": "Bedroom 2",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 14,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 34
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 34
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 48
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 48
+                  }
+                ],
+                "grossFootprintArea": 10.5,
+                "grossVolume": 105,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 33.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-6",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 34
+                },
+                "end": {
+                  "x": 19,
+                  "y": 34
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bedroom_1",
+                  "bedroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_1",
+                    "spaceName": "Bedroom 1",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "bedroom_2",
+                    "spaceName": "Bedroom 2",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 5,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 19,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 19,
+                    "y": 34.1875
+                  }
+                ],
+                "grossFootprintArea": 5.25,
+                "grossVolume": 52.5,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 33.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-7",
+                "floorIndex": 0,
+                "start": {
+                  "x": 5,
+                  "y": 48
+                },
+                "end": {
+                  "x": 23,
+                  "y": 48
+                },
+                "length": 18,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bedroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_2",
+                    "spaceName": "Bedroom 2",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 2
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-7-opening-1",
+                    "wallId": "floor-0-wall-7",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "standard_window",
+                    "width": 4,
+                    "height": 4,
+                    "sillHeight": 3,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 7,
+                    "endOffset": 11,
+                    "start": {
+                      "x": 12,
+                      "y": 48
+                    },
+                    "end": {
+                      "x": 16,
+                      "y": 48
+                    },
+                    "center": {
+                      "x": 14,
+                      "y": 48
+                    },
+                    "boundary": [
+                      {
+                        "x": 12,
+                        "y": 48.375
+                      },
+                      {
+                        "x": 16,
+                        "y": 48.375
+                      },
+                      {
+                        "x": 16,
+                        "y": 47.625
+                      },
+                      {
+                        "x": 12,
+                        "y": 47.625
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bedroom_2"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 18,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 5,
+                    "y": 47.625
+                  },
+                  {
+                    "x": 23,
+                    "y": 47.625
+                  },
+                  {
+                    "x": 23,
+                    "y": 48.375
+                  }
+                ],
+                "grossFootprintArea": 13.5,
+                "grossVolume": 135,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 4.625,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 47.625
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 47.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-8",
+                "floorIndex": 0,
+                "start": {
+                  "x": 19,
+                  "y": 22
+                },
+                "end": {
+                  "x": 19,
+                  "y": 34
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bedroom_1",
+                  "hallway_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_1",
+                    "spaceName": "Bedroom 1",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 1
+                  },
+                  {
+                    "spaceId": "hallway_1",
+                    "spaceName": "Central Hallway",
+                    "spaceType": "corridor",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 18.8125,
+                    "y": 22
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 22
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 34
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 34
+                  }
+                ],
+                "grossFootprintArea": 4.5,
+                "grossVolume": 45,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 18.8125,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 19.1875,
+                    "y": 21.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-9",
+                "floorIndex": 0,
+                "start": {
+                  "x": 19,
+                  "y": 22
+                },
+                "end": {
+                  "x": 23,
+                  "y": 22
+                },
+                "length": 4,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "hallway_1",
+                  "living_room_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "living_room_1",
+                    "spaceName": "Living Room",
+                    "spaceType": "living room",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "hallway_1",
+                    "spaceName": "Central Hallway",
+                    "spaceType": "corridor",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 19,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 19,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 23,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 23,
+                    "y": 22.1875
+                  }
+                ],
+                "grossFootprintArea": 1.5,
+                "grossVolume": 15,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 18.8125,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 21.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-10",
+                "floorIndex": 0,
+                "start": {
+                  "x": 19,
+                  "y": 34
+                },
+                "end": {
+                  "x": 23,
+                  "y": 34
+                },
+                "length": 4,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bedroom_2",
+                  "hallway_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "hallway_1",
+                    "spaceName": "Central Hallway",
+                    "spaceType": "corridor",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "bedroom_2",
+                    "spaceName": "Bedroom 2",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 19,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 19,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 23,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 23,
+                    "y": 34.1875
+                  }
+                ],
+                "grossFootprintArea": 1.5,
+                "grossVolume": 15,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 18.8125,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 34.1875
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 33.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-11",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 8
+                },
+                "end": {
+                  "x": 23,
+                  "y": 22
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "kitchen_1",
+                  "living_room_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "living_room_1",
+                    "spaceName": "Living Room",
+                    "spaceType": "living room",
+                    "edgeIndex": 1
+                  },
+                  {
+                    "spaceId": "kitchen_1",
+                    "spaceName": "Kitchen",
+                    "spaceType": "kitchen",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-11-opening-1",
+                    "wallId": "floor-0-wall-11",
+                    "floorIndex": 0,
+                    "type": "door",
+                    "subtype": "interior_door",
+                    "width": 3,
+                    "height": 7,
+                    "sillHeight": 0,
+                    "headHeight": 7,
+                    "wallThickness": 0.375,
+                    "startOffset": 5.5,
+                    "endOffset": 8.5,
+                    "start": {
+                      "x": 23,
+                      "y": 13.5
+                    },
+                    "end": {
+                      "x": 23,
+                      "y": 16.5
+                    },
+                    "center": {
+                      "x": 23,
+                      "y": 15
+                    },
+                    "boundary": [
+                      {
+                        "x": 22.8125,
+                        "y": 13.5
+                      },
+                      {
+                        "x": 22.8125,
+                        "y": 16.5
+                      },
+                      {
+                        "x": 23.1875,
+                        "y": 16.5
+                      },
+                      {
+                        "x": 23.1875,
+                        "y": 13.5
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "kitchen_1",
+                      "living_room_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 8
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 8
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 22
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 22
+                  }
+                ],
+                "grossFootprintArea": 5.25,
+                "grossVolume": 52.5,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 7.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-12",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 8
+                },
+                "end": {
+                  "x": 35,
+                  "y": 8
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "kitchen_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "kitchen_1",
+                    "spaceName": "Kitchen",
+                    "spaceType": "kitchen",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 12,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 23,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35,
+                    "y": 8.375
+                  }
+                ],
+                "grossFootprintArea": 9,
+                "grossVolume": 90,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.625,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 22.625,
+                    "y": 7.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-13",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 22
+                },
+                "end": {
+                  "x": 23,
+                  "y": 28
+                },
+                "length": 6,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bathroom_1",
+                  "hallway_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "hallway_1",
+                    "spaceName": "Central Hallway",
+                    "spaceType": "corridor",
+                    "edgeIndex": 1
+                  },
+                  {
+                    "spaceId": "bathroom_1",
+                    "spaceName": "Bathroom 1",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 22
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 22
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 28
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 28
+                  }
+                ],
+                "grossFootprintArea": 2.25,
+                "grossVolume": 22.5,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 28.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 28.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 21.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-14",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 22
+                },
+                "end": {
+                  "x": 35,
+                  "y": 22
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bathroom_1",
+                  "kitchen_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "kitchen_1",
+                    "spaceName": "Kitchen",
+                    "spaceType": "kitchen",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "bathroom_1",
+                    "spaceName": "Bathroom 1",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-14-opening-1",
+                    "wallId": "floor-0-wall-14",
+                    "floorIndex": 0,
+                    "type": "door",
+                    "subtype": "bathroom_door",
+                    "width": 2.5,
+                    "height": 7,
+                    "sillHeight": 0,
+                    "headHeight": 7,
+                    "wallThickness": 0.375,
+                    "startOffset": 4.75,
+                    "endOffset": 7.25,
+                    "start": {
+                      "x": 27.75,
+                      "y": 22
+                    },
+                    "end": {
+                      "x": 30.25,
+                      "y": 22
+                    },
+                    "center": {
+                      "x": 29,
+                      "y": 22
+                    },
+                    "boundary": [
+                      {
+                        "x": 27.75,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 30.25,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 30.25,
+                        "y": 21.8125
+                      },
+                      {
+                        "x": 27.75,
+                        "y": 21.8125
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bathroom_1",
+                      "kitchen_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 35,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 35,
+                    "y": 22.1875
+                  }
+                ],
+                "grossFootprintArea": 4.5,
+                "grossVolume": 45,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 21.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-15",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 28
+                },
+                "end": {
+                  "x": 23,
+                  "y": 34
+                },
+                "length": 6,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bathroom_2",
+                  "hallway_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "hallway_1",
+                    "spaceName": "Central Hallway",
+                    "spaceType": "corridor",
+                    "edgeIndex": 1
+                  },
+                  {
+                    "spaceId": "bathroom_2",
+                    "spaceName": "Bathroom 2",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 3
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 28
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 28
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 34
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 34
+                  }
+                ],
+                "grossFootprintArea": 2.25,
+                "grossVolume": 22.5,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 27.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-16",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 28
+                },
+                "end": {
+                  "x": 35,
+                  "y": 28
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "shared",
+                "spaceIds": [
+                  "bathroom_1",
+                  "bathroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bathroom_1",
+                    "spaceName": "Bathroom 1",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 2
+                  },
+                  {
+                    "spaceId": "bathroom_2",
+                    "spaceName": "Bathroom 2",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 0
+                  }
+                ],
+                "thickness": 0.375,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "interior",
+                  "classificationSource": "shared_internal_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 0,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 0,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 2
+                  }
+                },
+                "wallType": "interior",
+                "classificationSource": "shared_internal_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 28.1875
+                  },
+                  {
+                    "x": 23,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 35,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 35,
+                    "y": 28.1875
+                  }
+                ],
+                "grossFootprintArea": 4.5,
+                "grossVolume": 45,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 28.1875
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 28.1875
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 27.8125
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-17",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 34
+                },
+                "end": {
+                  "x": 23,
+                  "y": 48
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bedroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bedroom_2",
+                    "spaceName": "Bedroom 2",
+                    "spaceType": "bedroom",
+                    "edgeIndex": 1
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 14,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 22.625,
+                    "y": 34
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 34
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 48
+                  },
+                  {
+                    "x": 22.625,
+                    "y": 48
+                  }
+                ],
+                "grossFootprintArea": 10.5,
+                "grossVolume": 105,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.625,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 22.625,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 33.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-18",
+                "floorIndex": 0,
+                "start": {
+                  "x": 23,
+                  "y": 34
+                },
+                "end": {
+                  "x": 35,
+                  "y": 34
+                },
+                "length": 12,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bathroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bathroom_2",
+                    "spaceName": "Bathroom 2",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 2
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-18-opening-1",
+                    "wallId": "floor-0-wall-18",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "bathroom_window",
+                    "width": 2,
+                    "height": 2,
+                    "sillHeight": 5,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 5,
+                    "endOffset": 7,
+                    "start": {
+                      "x": 28,
+                      "y": 34
+                    },
+                    "end": {
+                      "x": 30,
+                      "y": 34
+                    },
+                    "center": {
+                      "x": 29,
+                      "y": 34
+                    },
+                    "boundary": [
+                      {
+                        "x": 28,
+                        "y": 34.375
+                      },
+                      {
+                        "x": 30,
+                        "y": 34.375
+                      },
+                      {
+                        "x": 30,
+                        "y": 33.625
+                      },
+                      {
+                        "x": 28,
+                        "y": 33.625
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bathroom_2"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 12,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 35,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 35,
+                    "y": 34.375
+                  }
+                ],
+                "grossFootprintArea": 9,
+                "grossVolume": 90,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 22.625,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 22.625,
+                    "y": 33.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-19",
+                "floorIndex": 0,
+                "start": {
+                  "x": 35,
+                  "y": 8
+                },
+                "end": {
+                  "x": 35,
+                  "y": 22
+                },
+                "length": 14,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "kitchen_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "kitchen_1",
+                    "spaceName": "Kitchen",
+                    "spaceType": "kitchen",
+                    "edgeIndex": 1
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-19-opening-1",
+                    "wallId": "floor-0-wall-19",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "standard_window",
+                    "width": 4,
+                    "height": 4,
+                    "sillHeight": 3,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 5,
+                    "endOffset": 9,
+                    "start": {
+                      "x": 35,
+                      "y": 13
+                    },
+                    "end": {
+                      "x": 35,
+                      "y": 17
+                    },
+                    "center": {
+                      "x": 35,
+                      "y": 15
+                    },
+                    "boundary": [
+                      {
+                        "x": 34.625,
+                        "y": 13
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 17
+                      },
+                      {
+                        "x": 35.375,
+                        "y": 17
+                      },
+                      {
+                        "x": 35.375,
+                        "y": 13
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "kitchen_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 14,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 34.625,
+                    "y": 8
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 8
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 22
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 22
+                  }
+                ],
+                "grossFootprintArea": 10.5,
+                "grossVolume": 105,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 34.625,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 22.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 22.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 7.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-20",
+                "floorIndex": 0,
+                "start": {
+                  "x": 35,
+                  "y": 22
+                },
+                "end": {
+                  "x": 35,
+                  "y": 28
+                },
+                "length": 6,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bathroom_1"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bathroom_1",
+                    "spaceName": "Bathroom 1",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 1
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [
+                  {
+                    "id": "floor-0-wall-20-opening-1",
+                    "wallId": "floor-0-wall-20",
+                    "floorIndex": 0,
+                    "type": "window",
+                    "subtype": "bathroom_window",
+                    "width": 2,
+                    "height": 2,
+                    "sillHeight": 5,
+                    "headHeight": 7,
+                    "wallThickness": 0.75,
+                    "startOffset": 2,
+                    "endOffset": 4,
+                    "start": {
+                      "x": 35,
+                      "y": 24
+                    },
+                    "end": {
+                      "x": 35,
+                      "y": 26
+                    },
+                    "center": {
+                      "x": 35,
+                      "y": 25
+                    },
+                    "boundary": [
+                      {
+                        "x": 34.625,
+                        "y": 24
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 26
+                      },
+                      {
+                        "x": 35.375,
+                        "y": 26
+                      },
+                      {
+                        "x": 35.375,
+                        "y": 24
+                      }
+                    ],
+                    "connectedSpaceIds": [
+                      "bathroom_1"
+                    ],
+                    "connectsToExterior": false,
+                    "isStructurallyVerified": false
+                  }
+                ],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 6,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 34.625,
+                    "y": 22
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 22
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 28
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 28
+                  }
+                ],
+                "grossFootprintArea": 4.5,
+                "grossVolume": 45,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 34.625,
+                    "y": 21.625
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 28.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 28.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 21.625
+                  }
+                ]
+              },
+              {
+                "id": "floor-0-wall-21",
+                "floorIndex": 0,
+                "start": {
+                  "x": 35,
+                  "y": 28
+                },
+                "end": {
+                  "x": 35,
+                  "y": 34
+                },
+                "length": 6,
+                "height": 10,
+                "classification": "unshared",
+                "spaceIds": [
+                  "bathroom_2"
+                ],
+                "sources": [
+                  {
+                    "spaceId": "bathroom_2",
+                    "spaceName": "Bathroom 2",
+                    "spaceType": "bathroom",
+                    "edgeIndex": 1
+                  }
+                ],
+                "thickness": 0.75,
+                "openings": [],
+                "architecturalClassification": {
+                  "wallType": "exterior",
+                  "classificationSource": "outer_footprint_boundary",
+                  "confidence": "geometric",
+                  "isGeometricallyResolved": true,
+                  "isStructurallyVerified": false,
+                  "evidence": {
+                    "exteriorBoundaryLength": 6,
+                    "voidBoundaryLength": 0,
+                    "exteriorCoveragePercentage": 100,
+                    "voidCoveragePercentage": 0,
+                    "exteriorRegionIds": [
+                      "floor-0-region-1"
+                    ],
+                    "enclosedVoidIds": [],
+                    "sourceSpaceCount": 1
+                  }
+                },
+                "wallType": "exterior",
+                "classificationSource": "outer_footprint_boundary",
+                "isAssumed": false,
+                "boundary": [
+                  {
+                    "x": 34.625,
+                    "y": 28
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 28
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 34
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 34
+                  }
+                ],
+                "grossFootprintArea": 4.5,
+                "grossVolume": 45,
+                "isInsideBuildableRegion": true,
+                "outsideBuildableArea": 0,
+                "finalizedBoundary": [
+                  {
+                    "x": 34.625,
+                    "y": 27.625
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 27.625
+                  }
+                ]
+              }
+            ],
+            "wallRegions": [
+              {
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 48.375
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 5.375,
+                      "y": 8.375
+                    },
+                    {
+                      "x": 5.375,
+                      "y": 21.8125
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 21.8125
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 8.375
+                    }
+                  ],
+                  [
+                    {
+                      "x": 5.375,
+                      "y": 22.1875
+                    },
+                    {
+                      "x": 5.375,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 18.8125,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 18.8125,
+                      "y": 22.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 5.375,
+                      "y": 34.1875
+                    },
+                    {
+                      "x": 5.375,
+                      "y": 47.625
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 47.625
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 34.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 19.1875,
+                      "y": 22.1875
+                    },
+                    {
+                      "x": 19.1875,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 22.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 23.1875,
+                      "y": 8.375
+                    },
+                    {
+                      "x": 23.1875,
+                      "y": 21.8125
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 21.8125
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 8.375
+                    }
+                  ],
+                  [
+                    {
+                      "x": 23.1875,
+                      "y": 22.1875
+                    },
+                    {
+                      "x": 23.1875,
+                      "y": 27.8125
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 27.8125
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 22.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 23.1875,
+                      "y": 28.1875
+                    },
+                    {
+                      "x": 23.1875,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 28.1875
+                    }
+                  ]
+                ],
+                "area": 140.4140625
+              }
+            ],
+            "spaces": [
+              {
+                "id": "living_room_1",
+                "spaceType": "living room",
+                "name": "Living Room",
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 8
+                  },
+                  {
+                    "x": 23,
+                    "y": 8
+                  },
+                  {
+                    "x": 23,
+                    "y": 22
+                  },
+                  {
+                    "x": 5,
+                    "y": 22
+                  }
+                ],
+                "notes": "Spacious front living area with direct south-facing entrance access.",
+                "originalArea": 252,
+                "usableArea": 234.31640625,
+                "wallOccupiedArea": 17.68359375,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 5.375,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 22.8125,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 22.8125,
+                        "y": 21.8125
+                      },
+                      {
+                        "x": 5.375,
+                        "y": 21.8125
+                      }
+                    ],
+                    "holes": [],
+                    "area": 234.31640625
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "kitchen_1",
+                "spaceType": "kitchen",
+                "name": "Kitchen",
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 8
+                  },
+                  {
+                    "x": 35,
+                    "y": 8
+                  },
+                  {
+                    "x": 35,
+                    "y": 22
+                  },
+                  {
+                    "x": 23,
+                    "y": 22
+                  }
+                ],
+                "notes": "Kitchen positioned adjacent to the living room with direct exterior ventilation.",
+                "originalArea": 168,
+                "usableArea": 153.69140625,
+                "wallOccupiedArea": 14.30859375,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 23.1875,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 8.375
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 21.8125
+                      },
+                      {
+                        "x": 23.1875,
+                        "y": 21.8125
+                      }
+                    ],
+                    "holes": [],
+                    "area": 153.69140625
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "bedroom_1",
+                "spaceType": "bedroom",
+                "name": "Bedroom 1",
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 22
+                  },
+                  {
+                    "x": 19,
+                    "y": 22
+                  },
+                  {
+                    "x": 19,
+                    "y": 34
+                  },
+                  {
+                    "x": 5,
+                    "y": 34
+                  }
+                ],
+                "notes": "Primary bedroom positioned off the central hallway.",
+                "originalArea": 168,
+                "usableArea": 156.2109375,
+                "wallOccupiedArea": 11.7890625,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 5.375,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 18.8125,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 18.8125,
+                        "y": 33.8125
+                      },
+                      {
+                        "x": 5.375,
+                        "y": 33.8125
+                      }
+                    ],
+                    "holes": [],
+                    "area": 156.2109375
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "hallway_1",
+                "spaceType": "corridor",
+                "name": "Central Hallway",
+                "boundary": [
+                  {
+                    "x": 19,
+                    "y": 22
+                  },
+                  {
+                    "x": 23,
+                    "y": 22
+                  },
+                  {
+                    "x": 23,
+                    "y": 34
+                  },
+                  {
+                    "x": 19,
+                    "y": 34
+                  }
+                ],
+                "notes": "Compact central hallway providing efficient access to bedrooms and bathrooms.",
+                "originalArea": 48,
+                "usableArea": 42.10546875,
+                "wallOccupiedArea": 5.89453125,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 19.1875,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 22.8125,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 22.8125,
+                        "y": 33.625
+                      },
+                      {
+                        "x": 22.625,
+                        "y": 33.625
+                      },
+                      {
+                        "x": 22.625,
+                        "y": 33.8125
+                      },
+                      {
+                        "x": 19.1875,
+                        "y": 33.8125
+                      }
+                    ],
+                    "holes": [],
+                    "area": 42.10546875
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "bathroom_1",
+                "spaceType": "bathroom",
+                "name": "Bathroom 1",
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 22
+                  },
+                  {
+                    "x": 35,
+                    "y": 22
+                  },
+                  {
+                    "x": 35,
+                    "y": 28
+                  },
+                  {
+                    "x": 23,
+                    "y": 28
+                  }
+                ],
+                "notes": "Common bathroom accessible from the central hallway.",
+                "originalArea": 72,
+                "usableArea": 64.3359375,
+                "wallOccupiedArea": 7.6640625,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 23.1875,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 22.1875
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 27.8125
+                      },
+                      {
+                        "x": 23.1875,
+                        "y": 27.8125
+                      }
+                    ],
+                    "holes": [],
+                    "area": 64.3359375
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "bathroom_2",
+                "spaceType": "bathroom",
+                "name": "Bathroom 2",
+                "boundary": [
+                  {
+                    "x": 23,
+                    "y": 28
+                  },
+                  {
+                    "x": 35,
+                    "y": 28
+                  },
+                  {
+                    "x": 35,
+                    "y": 34
+                  },
+                  {
+                    "x": 23,
+                    "y": 34
+                  }
+                ],
+                "notes": "Second bathroom accessible from the central hallway.",
+                "originalArea": 72,
+                "usableArea": 62.19140625,
+                "wallOccupiedArea": 9.80859375,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 23.1875,
+                        "y": 28.1875
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 28.1875
+                      },
+                      {
+                        "x": 34.625,
+                        "y": 33.625
+                      },
+                      {
+                        "x": 23.1875,
+                        "y": 33.625
+                      }
+                    ],
+                    "holes": [],
+                    "area": 62.19140625
+                  }
+                ],
+                "isUsable": true
+              },
+              {
+                "id": "bedroom_2",
+                "spaceType": "bedroom",
+                "name": "Bedroom 2",
+                "boundary": [
+                  {
+                    "x": 5,
+                    "y": 34
+                  },
+                  {
+                    "x": 23,
+                    "y": 34
+                  },
+                  {
+                    "x": 23,
+                    "y": 48
+                  },
+                  {
+                    "x": 5,
+                    "y": 48
+                  }
+                ],
+                "notes": "Secondary bedroom located towards the quiet rear of the home.",
+                "originalArea": 252,
+                "usableArea": 231.796875,
+                "wallOccupiedArea": 20.203125,
+                "usableRegions": [
+                  {
+                    "boundary": [
+                      {
+                        "x": 5.375,
+                        "y": 34.1875
+                      },
+                      {
+                        "x": 22.625,
+                        "y": 34.1875
+                      },
+                      {
+                        "x": 22.625,
+                        "y": 47.625
+                      },
+                      {
+                        "x": 5.375,
+                        "y": 47.625
+                      }
+                    ],
+                    "holes": [],
+                    "area": 231.796875
+                  }
+                ],
+                "isUsable": true
+              }
+            ],
+            "isComplete": true,
+            "isInsideBuildableRegion": true,
+            "outsideBuildableArea": 0,
+            "summary": {
+              "totalWalls": 21,
+              "totalSpaces": 7,
+              "totalWallArea": 140.4140625,
+              "totalOriginalSpaceArea": 1032,
+              "totalUsableSpaceArea": 944.6484375
+            },
+            "openings": [
+              {
+                "id": "floor-0-wall-2-opening-1",
+                "wallId": "floor-0-wall-2",
+                "floorIndex": 0,
+                "type": "door",
+                "subtype": "main_entrance",
+                "width": 3.5,
+                "height": 7,
+                "sillHeight": 0,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 7.25,
+                "endOffset": 10.75,
+                "start": {
+                  "x": 12.25,
+                  "y": 8
+                },
+                "end": {
+                  "x": 15.75,
+                  "y": 8
+                },
+                "center": {
+                  "x": 14,
+                  "y": 8
+                },
+                "boundary": [
+                  {
+                    "x": 12.25,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 15.75,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 15.75,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 12.25,
+                    "y": 7.625
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "living_room_1"
+                ],
+                "connectsToExterior": true,
+                "isStructurallyVerified": false,
+                "baseElevation": 0,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-2-opening-2",
+                "wallId": "floor-0-wall-2",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "standard_window",
+                "width": 4,
+                "height": 4,
+                "sillHeight": 3,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 1.625,
+                "endOffset": 5.625,
+                "start": {
+                  "x": 6.625,
+                  "y": 8
+                },
+                "end": {
+                  "x": 10.625,
+                  "y": 8
+                },
+                "center": {
+                  "x": 8.625,
+                  "y": 8
+                },
+                "boundary": [
+                  {
+                    "x": 6.625,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 10.625,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 10.625,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 6.625,
+                    "y": 7.625
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "living_room_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 3,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-3-opening-1",
+                "wallId": "floor-0-wall-3",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "standard_window",
+                "width": 4,
+                "height": 4,
+                "sillHeight": 3,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 4,
+                "endOffset": 8,
+                "start": {
+                  "x": 5,
+                  "y": 26
+                },
+                "end": {
+                  "x": 5,
+                  "y": 30
+                },
+                "center": {
+                  "x": 5,
+                  "y": 28
+                },
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 26
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 30
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 30
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 26
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bedroom_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 3,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-4-opening-1",
+                "wallId": "floor-0-wall-4",
+                "floorIndex": 0,
+                "type": "door",
+                "subtype": "interior_door",
+                "width": 3,
+                "height": 7,
+                "sillHeight": 0,
+                "headHeight": 7,
+                "wallThickness": 0.375,
+                "startOffset": 5.5,
+                "endOffset": 8.5,
+                "start": {
+                  "x": 10.5,
+                  "y": 22
+                },
+                "end": {
+                  "x": 13.5,
+                  "y": 22
+                },
+                "center": {
+                  "x": 12,
+                  "y": 22
+                },
+                "boundary": [
+                  {
+                    "x": 10.5,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 13.5,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 13.5,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 10.5,
+                    "y": 21.8125
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bedroom_1",
+                  "living_room_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 0,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-7-opening-1",
+                "wallId": "floor-0-wall-7",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "standard_window",
+                "width": 4,
+                "height": 4,
+                "sillHeight": 3,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 7,
+                "endOffset": 11,
+                "start": {
+                  "x": 12,
+                  "y": 48
+                },
+                "end": {
+                  "x": 16,
+                  "y": 48
+                },
+                "center": {
+                  "x": 14,
+                  "y": 48
+                },
+                "boundary": [
+                  {
+                    "x": 12,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 16,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 16,
+                    "y": 47.625
+                  },
+                  {
+                    "x": 12,
+                    "y": 47.625
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bedroom_2"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 3,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-11-opening-1",
+                "wallId": "floor-0-wall-11",
+                "floorIndex": 0,
+                "type": "door",
+                "subtype": "interior_door",
+                "width": 3,
+                "height": 7,
+                "sillHeight": 0,
+                "headHeight": 7,
+                "wallThickness": 0.375,
+                "startOffset": 5.5,
+                "endOffset": 8.5,
+                "start": {
+                  "x": 23,
+                  "y": 13.5
+                },
+                "end": {
+                  "x": 23,
+                  "y": 16.5
+                },
+                "center": {
+                  "x": 23,
+                  "y": 15
+                },
+                "boundary": [
+                  {
+                    "x": 22.8125,
+                    "y": 13.5
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 16.5
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 16.5
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 13.5
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "kitchen_1",
+                  "living_room_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 0,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-14-opening-1",
+                "wallId": "floor-0-wall-14",
+                "floorIndex": 0,
+                "type": "door",
+                "subtype": "bathroom_door",
+                "width": 2.5,
+                "height": 7,
+                "sillHeight": 0,
+                "headHeight": 7,
+                "wallThickness": 0.375,
+                "startOffset": 4.75,
+                "endOffset": 7.25,
+                "start": {
+                  "x": 27.75,
+                  "y": 22
+                },
+                "end": {
+                  "x": 30.25,
+                  "y": 22
+                },
+                "center": {
+                  "x": 29,
+                  "y": 22
+                },
+                "boundary": [
+                  {
+                    "x": 27.75,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 30.25,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 30.25,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 27.75,
+                    "y": 21.8125
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bathroom_1",
+                  "kitchen_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 0,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-18-opening-1",
+                "wallId": "floor-0-wall-18",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "bathroom_window",
+                "width": 2,
+                "height": 2,
+                "sillHeight": 5,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 5,
+                "endOffset": 7,
+                "start": {
+                  "x": 28,
+                  "y": 34
+                },
+                "end": {
+                  "x": 30,
+                  "y": 34
+                },
+                "center": {
+                  "x": 29,
+                  "y": 34
+                },
+                "boundary": [
+                  {
+                    "x": 28,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 30,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 30,
+                    "y": 33.625
+                  },
+                  {
+                    "x": 28,
+                    "y": 33.625
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bathroom_2"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 5,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-19-opening-1",
+                "wallId": "floor-0-wall-19",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "standard_window",
+                "width": 4,
+                "height": 4,
+                "sillHeight": 3,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 5,
+                "endOffset": 9,
+                "start": {
+                  "x": 35,
+                  "y": 13
+                },
+                "end": {
+                  "x": 35,
+                  "y": 17
+                },
+                "center": {
+                  "x": 35,
+                  "y": 15
+                },
+                "boundary": [
+                  {
+                    "x": 34.625,
+                    "y": 13
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 17
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 17
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 13
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "kitchen_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 3,
+                "topElevation": 7
+              },
+              {
+                "id": "floor-0-wall-20-opening-1",
+                "wallId": "floor-0-wall-20",
+                "floorIndex": 0,
+                "type": "window",
+                "subtype": "bathroom_window",
+                "width": 2,
+                "height": 2,
+                "sillHeight": 5,
+                "headHeight": 7,
+                "wallThickness": 0.75,
+                "startOffset": 2,
+                "endOffset": 4,
+                "start": {
+                  "x": 35,
+                  "y": 24
+                },
+                "end": {
+                  "x": 35,
+                  "y": 26
+                },
+                "center": {
+                  "x": 35,
+                  "y": 25
+                },
+                "boundary": [
+                  {
+                    "x": 34.625,
+                    "y": 24
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 26
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 26
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 24
+                  }
+                ],
+                "connectedSpaceIds": [
+                  "bathroom_1"
+                ],
+                "connectsToExterior": false,
+                "isStructurallyVerified": false,
+                "baseElevation": 5,
+                "topElevation": 7
+              }
+            ],
+            "connectivity": {
+              "entranceId": "floor-0-wall-2-opening-1",
+              "accessibleSpaceIds": [
+                "bathroom_1",
+                "bedroom_1",
+                "kitchen_1",
+                "living_room_1"
+              ],
+              "inaccessibleSpaceIds": [
+                "hallway_1",
+                "bathroom_2",
+                "bedroom_2"
+              ],
+              "isConnected": false
+            },
+            "spacesWithoutWindows": [],
+            "wallRegionsWithDoors": [
+              {
+                "boundary": [
+                  {
+                    "x": 4.625,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 12.25,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 12.25,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 10.5,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 10.5,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 5.375,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 33.8125
+                  },
+                  {
+                    "x": 18.8125,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 13.5,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 13.5,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 16.5
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 16.5
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 27.75,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 27.75,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 27.8125
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 30.25,
+                    "y": 22.1875
+                  },
+                  {
+                    "x": 30.25,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 21.8125
+                  },
+                  {
+                    "x": 34.625,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 23.1875,
+                    "y": 13.5
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 13.5
+                  },
+                  {
+                    "x": 22.8125,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 15.75,
+                    "y": 8.375
+                  },
+                  {
+                    "x": 15.75,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 7.625
+                  },
+                  {
+                    "x": 35.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 34.375
+                  },
+                  {
+                    "x": 23.375,
+                    "y": 48.375
+                  },
+                  {
+                    "x": 4.625,
+                    "y": 48.375
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 5.375,
+                      "y": 34.1875
+                    },
+                    {
+                      "x": 5.375,
+                      "y": 47.625
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 47.625
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 34.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 19.1875,
+                      "y": 22.1875
+                    },
+                    {
+                      "x": 19.1875,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 33.8125
+                    },
+                    {
+                      "x": 22.625,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 22.8125,
+                      "y": 22.1875
+                    }
+                  ],
+                  [
+                    {
+                      "x": 23.1875,
+                      "y": 28.1875
+                    },
+                    {
+                      "x": 23.1875,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 33.625
+                    },
+                    {
+                      "x": 34.625,
+                      "y": 28.1875
+                    }
+                  ]
+                ],
+                "area": 134.6015625
+              }
+            ],
+            "openingSummary": {
+              "totalOpenings": 10,
+              "totalDoors": 4,
+              "totalWindows": 6,
+              "totalInaccessibleSpaces": 3,
+              "totalSpacesWithoutWindows": 0
+            },
+            "baseElevation": 0,
+            "topElevation": 10
+          }
+        ],
+        "verticalAccess": {
+          "isRequired": false,
+          "isValid": true,
+          "connections": [],
+          "floorComparisons": [],
+          "isStructurallyVerified": false
+        },
+        "buildingConnectivity": {
+          "isConnected": false,
+          "exteriorAccessSpaceIds": [
+            "living_room_1"
+          ],
+          "accessibleSpaceIds": [
+            "bathroom_1",
+            "bedroom_1",
+            "kitchen_1",
+            "living_room_1"
+          ],
+          "inaccessibleSpaceIds": [
+            "bathroom_2",
+            "bedroom_2",
+            "hallway_1"
+          ]
+        },
+        "designNotes": [
+          "All requested rooms fit comfortably within the buildable boundary while leaving buffer space for structural walls.",
+          "Horizontal circulation area is 48 sq ft out of 1032 sq ft total built area (approx 4.65%), well within the 10% target.",
+          "All bedrooms and living spaces have exterior wall exposure for windows and natural ventilation."
+        ],
+        "assumptions": [
+          "Assumed standard floor-to-floor height of 10 feet.",
+          "Layout footprint placed conservatively within the buildable polygon to accommodate wall thickness and exterior clearances."
+        ],
+        "limitations": [
+          "Conceptual architectural blueprint only.",
+          "Structural engineering has not been performed.",
+          "Building-code compliance has not been verified.",
+          "Staircase alignment does not verify stair dimensions or headroom.",
+          "Door swing, furniture clearance and outdoor access paths require review.",
+          "Advanced lighting and ventilation analysis has not been performed.",
+          "Complex wall junctions require architectural review."
+        ]
+      },
+      "summary": {
+        "totalFloors": 1,
+        "totalWalls": 21,
+        "totalSpaces": 7,
+        "totalUsableSpaceArea": 944.6484375,
+        "totalDoors": 4,
+        "totalWindows": 6,
+        "totalOpenings": 10,
+        "totalInaccessibleSpaces": 3,
+        "totalSpacesWithoutWindows": 0,
+        "totalBuildingHeight": 10,
+        "totalStaircaseConnections": 0
+      },
+      "options": {
+        "architectural": {
+          "minimumStaircaseOverlapPercentage": 90
+        },
+        "openings": {
+          "entranceWidth": 3.5,
+          "interiorDoorWidth": 3,
+          "bathroomDoorWidth": 2.5,
+          "doorHeight": 7,
+          "windowWidth": 4,
+          "windowHeight": 4,
+          "windowSillHeight": 3,
+          "bathroomWindowWidth": 2,
+          "bathroomWindowHeight": 2,
+          "bathroomWindowSillHeight": 5,
+          "minimumEndClearance": 0.75,
+          "minimumOpeningSeparation": 0.75,
+          "minimumHeadClearance": 0.5
+        }
+      }
+    },
+    "generationMetadata": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "totalAttempts": 1,
+      "totalRequests": 1,
+      "totalNetworkRetries": 0,
+      "totalLocalCorrectionRuns": 0,
+      "totalLocalCorrections": 0,
+      "locallyRecoveredAttempts": 0,
+      "usage": {
+        "inputTokens": 2961,
+        "outputTokens": 654,
+        "thinkingTokens": 4773,
+        "totalTokens": 8388
+      },
+      "durationMs": 67850,
+      "completedAt": "2026-11-29T11:21:36.404Z"
+    },
+    "generationAttempts": [
+      {
+        "attemptNumber": 1,
+        "type": "initial",
+        "status": "valid",
+        "requests": 1,
+        "networkRetries": 0,
+        "durationMs": 67850,
+        "errors": [],
+        "warnings": [],
+        "networkErrors": [],
+        "originalErrors": [],
+        "originalWarnings": [],
+        "localCorrection": {
+          "attempted": false,
+          "isCorrected": false,
+          "isValid": null,
+          "status": "not_attempted",
+          "corrections": [],
+          "durationMs": 0,
+          "error": null
+        },
+        "usage": {
+          "inputTokens": 2961,
+          "outputTokens": 654,
+          "thinkingTokens": 4773,
+          "totalTokens": 8388
+        },
+        "qualityAnalysis": {
+          "attempted": true,
+          "isSuccessful": true,
+          "status": "evaluated",
+          "qualityScore": 100,
+          "qualityGrade": "excellent",
+          "warningCount": 0,
+          "durationMs": 1
+        }
+      }
+    ],
+    "createdAt": "2026-11-29T11:20:28.253Z",
+    "updatedAt": "2026-11-29T11:21:36.438Z",
+    "__v": 0
+  }
+}

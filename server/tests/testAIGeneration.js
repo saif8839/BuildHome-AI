@@ -1,3 +1,4 @@
+
 import {
     calculateBuildableArea
 } from "../services/buildableAreaService.js";
@@ -7,14 +8,14 @@ import {
 } from "../services/spaceFeasibilityService.js";
 
 import {
-    generateBlueprintLayout
-} from "../services/aiGenerationService.js";
+    generateValidatedBlueprint
+} from "../services/blueprintGenerationService.js";
 
-import {
-    validateGeneratedLayout
-} from "../services/layoutValidationService.js";
 
-// Sample plot.
+// --------------------------------------------------
+// SAMPLE PLOT
+// --------------------------------------------------
+
 const plot = {
 
     boundary: [
@@ -30,13 +31,25 @@ const plot = {
 };
 
 
+// --------------------------------------------------
+// SETBACK REQUIREMENTS
+// --------------------------------------------------
+
 const setbacks = [
+
     { edgeIndex: 0, distance: 5 },
+
     { edgeIndex: 1, distance: 3 },
+
     { edgeIndex: 2, distance: 3 },
+
     { edgeIndex: 3, distance: 3 }
 ];
 
+
+// --------------------------------------------------
+// USER REQUIREMENTS
+// --------------------------------------------------
 
 const requirements = {
 
@@ -45,21 +58,25 @@ const requirements = {
     totalOccupancy: 4,
 
     spaces: [
+
         {
             spaceType: "bedroom",
             quantity: 2,
             minimumArea: 120
         },
+
         {
             spaceType: "living room",
             quantity: 1,
             minimumArea: 180
         },
+
         {
             spaceType: "kitchen",
             quantity: 1,
             minimumArea: 100
         },
+
         {
             spaceType: "bathroom",
             quantity: 2,
@@ -72,11 +89,26 @@ const requirements = {
 };
 
 
+// --------------------------------------------------
+// REAL AI GENERATION TEST
+// --------------------------------------------------
+
 const testAIGeneration = async () => {
 
     try {
 
+        console.log(
+            "\n========== SINGLE FLOOR GENERATION TEST ==========\n"
+        );
+
+
+        // --------------------------------------------------
+        // STEP 1: CALCULATE BUILDABLE GEOMETRY
+        // --------------------------------------------------
+
         console.log("Calculating buildable geometry...");
+
+        console.time("Geometry calculation time");
 
 
         const geometry = calculateBuildableArea({
@@ -89,6 +121,9 @@ const testAIGeneration = async () => {
         });
 
 
+        console.timeEnd("Geometry calculation time");
+
+
         if (!geometry.isValid) {
 
             throw new Error(
@@ -97,7 +132,29 @@ const testAIGeneration = async () => {
         }
 
 
-        console.log("Calculating space feasibility...");
+        console.log({
+
+            plotArea: geometry.plotArea,
+
+            buildableArea: geometry.buildableArea,
+
+            setbackArea: geometry.setbackArea,
+
+            buildablePercentage:
+                geometry.buildablePercentage,
+
+            totalBuildableRegions:
+                geometry.buildableRegions.length
+        });
+
+
+        // --------------------------------------------------
+        // STEP 2: CALCULATE SPACE FEASIBILITY
+        // --------------------------------------------------
+
+        console.log("\nCalculating space feasibility...");
+
+        console.time("Feasibility calculation time");
 
 
         const feasibilityReport =
@@ -111,9 +168,15 @@ const testAIGeneration = async () => {
             });
 
 
+        console.timeEnd("Feasibility calculation time");
+
+
         if (
+
             !feasibilityReport.isValid ||
-            !feasibilityReport.isFeasible
+
+            feasibilityReport.isFeasible === false
+
         ) {
 
             throw new Error(
@@ -121,6 +184,15 @@ const testAIGeneration = async () => {
             );
         }
 
+
+        console.log(
+            JSON.stringify(feasibilityReport, null, 2)
+        );
+
+
+        // --------------------------------------------------
+        // STEP 3: PREPARE BLUEPRINT INPUT
+        // --------------------------------------------------
 
         const blueprint = {
 
@@ -145,10 +217,12 @@ const testAIGeneration = async () => {
                 priority: "balanced",
 
                 spacePreferences: [
+
                     {
                         spaceType: "kitchen",
                         preferredDirection: "southeast"
                     },
+
                     {
                         spaceType: "bedroom",
                         preferredDirection: "southwest"
@@ -170,73 +244,110 @@ const testAIGeneration = async () => {
         };
 
 
-        console.log("\nGenerating AI blueprint...\n");
+        // --------------------------------------------------
+        // STEP 4: OPTIMIZED GENERATION PIPELINE
+        // --------------------------------------------------
 
-        console.time("Generation time");
+        console.log(
+            "\nStarting optimized AI blueprint generation...\n"
+        );
 
 
-        const result =
-            await generateBlueprintLayout(blueprint);
+        const generationOptions = {
+
+            maxAttempts: 2,
+
+            maxNetworkRetries: 1,
+
+            initialRetryDelayMs: 1000
+        };
 
 
-        console.timeEnd("Generation time");
+        console.log(
+            "Generation configuration:",
+            generationOptions
+        );
 
-        console.log("\nValidating generated layout...\n");
 
-        console.time("Validation time");
+        console.time("Total generation pipeline time");
 
-        const validationReport = validateGeneratedLayout({
+
+        const result = await generateValidatedBlueprint(
 
             blueprint,
 
-            generatedLayout: result.generatedLayout
-        });
-
-        console.timeEnd("Validation time");
-
-        console.log(
-            "\n========== GENERATED LAYOUT ==========\n"
+            generationOptions
         );
 
+
+        console.timeEnd("Total generation pipeline time");
+
+
+        // --------------------------------------------------
+        // STEP 5: GENERATION ATTEMPT REPORT
+        // --------------------------------------------------
+
         console.log(
-            JSON.stringify(result, null, 2)
+            "\n========== GENERATION ATTEMPTS ==========\n"
         );
 
+
+        for (const attempt of result.attempts) {
+
+            console.log(
+                JSON.stringify(attempt, null, 2)
+            );
+        }
+
+
+        // --------------------------------------------------
+        // STEP 6: GENERATION METADATA
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== GENERATION METADATA ==========\n"
+        );
+
+
+        console.log(
+            JSON.stringify(result.metadata, null, 2)
+        );
+
+
+        // --------------------------------------------------
+        // STEP 7: VALIDATION REPORT
+        // --------------------------------------------------
 
         console.log(
             "\n========== VALIDATION REPORT ==========\n"
         );
 
+
         console.log(
-            JSON.stringify(validationReport, null, 2)
+            JSON.stringify(result.validationReport, null, 2)
         );
 
 
-        console.log(
-            "\n========== VALIDATION SUMMARY ==========\n"
-        );
+        // --------------------------------------------------
+        // STEP 8: HANDLE GENERATION FAILURE
+        // --------------------------------------------------
 
-        console.log({
-
-            isValid: validationReport.isValid,
-
-            status: validationReport.status,
-
-            totalErrors: validationReport.errors.length,
-
-            totalWarnings: validationReport.warnings.length,
-
-            totalFloors: result.generatedLayout.floors.length,
-
-            totalSpaces: validationReport.spaceAnalysis.length
-        });
-
-
-        if (!validationReport.isValid) {
+        if (!result.isSuccessful) {
 
             console.error(
-                "\nAI GENERATED LAYOUT FAILED VALIDATION"
+                "\n========== GENERATION FAILED ==========\n"
             );
+
+
+            console.error("Status:", result.status);
+
+            console.error("Failure:", result.failure);
+
+            console.error(
+                "Total requests:",
+                result.metadata.totalRequests
+            );
+
 
             process.exitCode = 1;
 
@@ -244,7 +355,185 @@ const testAIGeneration = async () => {
         }
 
 
-        if (validationReport.warnings.length > 0) {
+        // --------------------------------------------------
+        // STEP 9: GENERATED LAYOUT
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== GENERATED LAYOUT ==========\n"
+        );
+
+
+        console.log(
+            JSON.stringify(result.generatedLayout, null, 2)
+        );
+
+
+        // --------------------------------------------------
+        // STEP 10: FLOOR SUMMARY
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== FLOOR SUMMARY ==========\n"
+        );
+
+
+        console.table(
+            result.validationReport.floorAnalysis
+        );
+
+
+        // --------------------------------------------------
+        // STEP 11: ROOM SUMMARY
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== ROOM SUMMARY ==========\n"
+        );
+
+
+        console.table(
+
+            result.validationReport.spaceAnalysis.map(
+
+                space => ({
+
+                    id: space.id,
+
+                    name: space.name,
+
+                    type: space.spaceType,
+
+                    floor: space.floorIndex,
+
+                    area: space.area,
+
+                    insideBuildableRegion:
+                        space.isInsideBuildableRegion,
+
+                    valid: space.isValid
+                })
+            )
+        );
+
+
+        // --------------------------------------------------
+        // STEP 12: REQUIREMENT SUMMARY
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== REQUIREMENT SUMMARY ==========\n"
+        );
+
+
+        console.table(
+
+            result.validationReport.requirementAnalysis.map(
+
+                requirement => ({
+
+                    type: requirement.spaceType,
+
+                    required:
+                        requirement.requiredQuantity,
+
+                    satisfied:
+                        requirement.satisfiedQuantity,
+
+                    missing:
+                        requirement.missingQuantity,
+
+                    minimumArea:
+                        requirement.minimumArea,
+
+                    isSatisfied:
+                        requirement.isSatisfied
+                })
+            )
+        );
+
+
+        // --------------------------------------------------
+        // STEP 13: FINAL GENERATION SUMMARY
+        // --------------------------------------------------
+
+        console.log(
+            "\n========== FINAL GENERATION SUMMARY ==========\n"
+        );
+
+
+        console.log({
+
+            isSuccessful:
+                result.isSuccessful,
+
+            status:
+                result.status,
+
+            provider:
+                result.metadata.provider,
+
+            model:
+                result.metadata.model,
+
+            totalFloors:
+                result.generatedLayout.floors.length,
+
+            totalSpaces:
+                result.generatedLayout.floors.reduce(
+
+                    (total, floor) =>
+                        total + floor.spaces.length,
+
+                    0
+                ),
+
+            totalErrors:
+                result.validationReport.errors.length,
+
+            totalWarnings:
+                result.validationReport.warnings.length,
+
+            totalAttempts:
+                result.metadata.totalAttempts,
+
+            totalRequests:
+                result.metadata.totalRequests,
+
+            totalNetworkRetries:
+                result.metadata.totalNetworkRetries,
+
+            totalLocalCorrectionRuns:
+                result.metadata.totalLocalCorrectionRuns,
+
+            totalLocalCorrections:
+                result.metadata.totalLocalCorrections,
+
+            locallyRecoveredAttempts:
+                result.metadata.locallyRecoveredAttempts,
+
+            inputTokens:
+                result.metadata.usage.inputTokens,
+
+            outputTokens:
+                result.metadata.usage.outputTokens,
+
+            thinkingTokens:
+                result.metadata.usage.thinkingTokens,
+
+            totalTokens:
+                result.metadata.usage.totalTokens,
+
+            durationMs:
+                result.metadata.durationMs
+        });
+
+
+        // --------------------------------------------------
+        // STEP 14: FINAL RESULT
+        // --------------------------------------------------
+
+        if (result.validationReport.warnings.length > 0) {
 
             console.warn(
                 "\nAI BLUEPRINT GENERATED SUCCESSFULLY WITH WARNINGS"
@@ -256,10 +545,12 @@ const testAIGeneration = async () => {
                 "\nAI BLUEPRINT GENERATED AND VALIDATED SUCCESSFULLY"
             );
         }
+
+
     } catch (error) {
 
         console.error(
-            "\nAI BLUEPRINT GENERATION FAILED"
+            "\nAI BLUEPRINT GENERATION TEST FAILED"
         );
 
         console.error("Status:", error.status);

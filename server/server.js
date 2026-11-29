@@ -18,7 +18,7 @@ import paymentRoutes from "./routes/paymentRoutes.js"
 import testRoutes from "./routes/testRoutes.js"
 import ratingRoutes from "./routes/ratingRoutes.js"
 import blueprintRoutes from "./routes/blueprintRoute.js"
-
+import creditRoutes from "./routes/creditRoutes.js"
 import startInventoryReservationWorker from "./jobs/inventoryReservationScheduler.js";
 
 const PORT = process.env.PORT || 5000
@@ -60,6 +60,9 @@ app.use("/api/ratings" , ratingRoutes)
 
 // Blueprint Routes 
 app.use("/api/blueprint" , blueprintRoutes)
+
+//Credit Routes 
+app.use("/api/credits" , creditRoutes)
 
 
 //test Route

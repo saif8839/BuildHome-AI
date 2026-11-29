@@ -1473,3 +1473,688 @@ test("Does not add AI token usage for deterministic local correction", async () 
         1
     );
 });
+
+// ========================================
+// QUALITY INTEGRATION TEST HELPERS
+// ========================================
+
+const executeQualityGeneration = async (
+
+    responses,
+
+    dependencies = {},
+
+    blueprint = createBlueprint(),
+
+    options = {}
+
+) => {
+
+    const mock = createMockGenerator(responses);
+
+    const result = await generateValidatedBlueprint(
+
+        blueprint,
+
+        options,
+
+        {
+
+            ...dependencies,
+
+            generate: mock.generate,
+
+            sleep: async () => {}
+        }
+    );
+
+    return {
+
+        result,
+
+        calls: mock.calls
+    };
+};
+
+
+// Create a geometrically valid layout
+// containing excessive horizontal circulation.
+
+const createExcessiveCirculationLayout = () => {
+
+    const layout = createValidLayout();
+
+    layout.floors[0].spaces.push(
+
+        createSpace(
+
+            "corridor-1",
+
+            "corridor",
+
+            rectangle(13, 5, 4, 42)
+        )
+    );
+
+    return layout;
+};
+
+
+// ========================================
+// TEST 28: SUCCESSFUL QUALITY ANALYSIS
+// ========================================
+
+test("Returns quality report for a valid generated layout", async () => {
+
+    const { result, calls } =
+
+        await executeQualityGeneration([
+
+            createGenerationResponse(
+                createValidLayout()
+            )
+        ]);
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(result.validationReport.isValid, true);
+
+    assert.ok(result.qualityReport);
+
+    assert.equal(
+        result.qualityReport.isSuccessful,
+        true
+    );
+
+    assert.equal(
+        result.qualityReport.status,
+        "evaluated"
+    );
+
+    assert.equal(
+        result.qualityReport.qualityScore,
+        100
+    );
+
+    assert.equal(
+        result.qualityReport.qualityGrade,
+        "excellent"
+    );
+
+    assert.equal(calls.length, 1);
+});
+
+
+// ========================================
+// TEST 29: EXCESSIVE HALLWAY DETECTION
+// ========================================
+
+test("Accepts geometrically valid layout with excessive circulation warning", async () => {
+
+    const { result, calls } =
+
+        await executeQualityGeneration([
+
+            createGenerationResponse(
+                createExcessiveCirculationLayout()
+            )
+        ]);
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(result.validationReport.isValid, true);
+
+    assert.equal(
+        result.qualityReport.isSuccessful,
+        true
+    );
+
+    assert.equal(
+        result.qualityReport.status,
+        "needs_improvement"
+    );
+
+    assert.equal(
+        result.qualityReport.summary
+            .totalHorizontalCirculationArea,
+        168
+    );
+
+    assert.ok(
+        result.qualityReport.summary
+            .horizontalCirculationPercentage > 20
+    );
+
+    assert.ok(
+
+        result.qualityReport.warnings.some(
+
+            warning =>
+
+                warning.code ===
+                    "EXCESSIVE_HORIZONTAL_CIRCULATION"
+
+                &&
+
+                warning.severity === "high"
+        )
+    );
+
+    assert.equal(calls.length, 1);
+
+    assert.equal(result.metadata.totalAttempts, 1);
+
+    assert.equal(result.metadata.totalRequests, 1);
+});
+
+
+// ========================================
+// TEST 30: SKIP INVALID GEOMETRY
+// ========================================
+
+test("Skips quality analysis when geometry remains invalid", async () => {
+
+    let qualityCalls = 0;
+
+    const { result, calls } =
+
+        await executeQualityGeneration(
+
+            [
+
+                createGenerationResponse(
+                    createInvalidLayout()
+                ),
+
+                createGenerationResponse(
+                    createInvalidLayout()
+                )
+            ],
+
+            {
+
+                analyzeQuality: async () => {
+
+                    qualityCalls++;
+
+                    throw new Error(
+                        "Quality analysis should not run."
+                    );
+                }
+            }
+        );
+
+    assert.equal(result.isSuccessful, false);
+
+    assert.equal(result.validationReport.isValid, false);
+
+    assert.equal(result.qualityReport, null);
+
+    assert.equal(qualityCalls, 0);
+
+    assert.equal(calls.length, 2);
+});
+
+
+// ========================================
+// TEST 31: LOCALLY CORRECTED LAYOUT
+// ========================================
+
+test("Evaluates quality after successful local correction", async () => {
+
+    const layout = createValidLayout();
+
+    // Introduce duplicate space IDs.
+
+    layout.floors[0].spaces[1].id =
+        layout.floors[0].spaces[0].id;
+
+    const { result, calls } =
+
+        await executeQualityGeneration([
+
+            createGenerationResponse(layout)
+        ]);
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(result.validationReport.isValid, true);
+
+    assert.equal(
+        result.qualityReport.isSuccessful,
+        true
+    );
+
+    assert.equal(
+        result.qualityReport.qualityScore,
+        100
+    );
+
+    assert.equal(
+        result.metadata.totalLocalCorrectionRuns,
+        1
+    );
+
+    const generatedIds =
+
+        result.generatedLayout.floors[0]
+            .spaces.map(space => space.id);
+
+    const analyzedIds =
+
+        result.qualityReport.spaceAnalysis
+            .map(space => space.id);
+
+    assert.equal(
+
+        new Set(generatedIds).size,
+
+        generatedIds.length
+    );
+
+    assert.deepEqual(
+        analyzedIds,
+        generatedIds
+    );
+
+    assert.equal(calls.length, 1);
+});
+
+
+// ========================================
+// TEST 32: AI-CORRECTED LAYOUT
+// ========================================
+
+test("Evaluates quality only after successful AI correction", async () => {
+
+    let qualityCalls = 0;
+
+    let analyzedLayout = null;
+
+    let analyzedValidationReport = null;
+
+    const validLayout = createValidLayout();
+
+    const { result, calls } =
+
+        await executeQualityGeneration(
+
+            [
+
+                createGenerationResponse(
+                    createInvalidLayout()
+                ),
+
+                createGenerationResponse(
+                    validLayout
+                )
+            ],
+
+            {
+
+                analyzeQuality: async input => {
+
+                    qualityCalls++;
+
+                    analyzedLayout =
+                        input.generatedLayout;
+
+                    analyzedValidationReport =
+                        input.validationReport;
+
+                    return {
+
+                        isSuccessful: true,
+
+                        status: "evaluated",
+
+                        qualityScore: 100,
+
+                        qualityGrade: "excellent",
+
+                        errors: [],
+
+                        warnings: [],
+
+                        recommendations: []
+                    };
+                }
+            }
+        );
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(qualityCalls, 1);
+
+    assert.equal(calls.length, 2);
+
+    assert.deepEqual(
+        analyzedLayout,
+        validLayout
+    );
+
+    assert.equal(
+        analyzedValidationReport.isValid,
+        true
+    );
+
+    assert.equal(
+        result.qualityReport.qualityScore,
+        100
+    );
+});
+
+
+// ========================================
+// TEST 33: QUALITY SERVICE EXCEPTION
+// ========================================
+
+test("Preserves valid blueprint when quality service throws", async () => {
+
+    const layout = createValidLayout();
+
+    const { result, calls } =
+
+        await executeQualityGeneration(
+
+            [
+
+                createGenerationResponse(layout)
+            ],
+
+            {
+
+                analyzeQuality: async () => {
+
+                    throw new Error(
+                        "Simulated quality service failure."
+                    );
+                }
+            }
+        );
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(result.validationReport.isValid, true);
+
+    assert.deepEqual(
+        result.generatedLayout,
+        layout
+    );
+
+    assert.equal(
+        result.qualityReport.isSuccessful,
+        false
+    );
+
+    assert.equal(
+        result.qualityReport.status,
+        "not_evaluated"
+    );
+
+    assert.equal(
+        result.qualityReport.qualityScore,
+        null
+    );
+
+    assert.ok(
+
+        result.qualityReport.errors.some(
+
+            error =>
+
+                /Simulated quality service failure/i
+                    .test(error)
+        )
+    );
+
+    assert.equal(calls.length, 1);
+});
+
+
+// ========================================
+// TEST 34: INVALID QUALITY RESPONSE
+// ========================================
+
+test("Handles malformed quality analysis responses", async () => {
+
+    for (const response of [
+
+        null,
+
+        undefined,
+
+        {},
+
+        { isSuccessful: "true" }
+
+    ]) {
+
+        const { result, calls } =
+
+            await executeQualityGeneration(
+
+                [
+
+                    createGenerationResponse(
+                        createValidLayout()
+                    )
+                ],
+
+                {
+
+                    analyzeQuality: async () =>
+                        response
+                }
+            );
+
+        assert.equal(result.isSuccessful, true);
+
+        assert.equal(
+
+            result.qualityReport.isSuccessful,
+
+            false
+        );
+
+        assert.equal(
+
+            result.qualityReport.status,
+
+            "not_evaluated"
+        );
+
+        assert.ok(
+
+            result.qualityReport.errors.some(
+
+                error =>
+
+                    /Invalid quality analysis response/i
+                        .test(error)
+            )
+        );
+
+        assert.equal(calls.length, 1);
+    }
+});
+
+
+// ========================================
+// TEST 35: UNSUCCESSFUL QUALITY REPORT
+// ========================================
+
+test("Does not retry AI when quality analysis reports failure", async () => {
+
+    const failureReport = {
+
+        isSuccessful: false,
+
+        status: "not_evaluated",
+
+        qualityScore: null,
+
+        qualityGrade: null,
+
+        errors: [
+            "Simulated analysis failure."
+        ],
+
+        warnings: [],
+
+        recommendations: [],
+
+        floorAnalysis: [],
+
+        spaceAnalysis: [],
+
+        summary: null
+    };
+
+    const { result, calls } =
+
+        await executeQualityGeneration(
+
+            [
+
+                createGenerationResponse(
+                    createValidLayout()
+                )
+            ],
+
+            {
+
+                analyzeQuality: async () =>
+                    failureReport
+            }
+        );
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.deepEqual(
+        result.qualityReport,
+        failureReport
+    );
+
+    assert.equal(result.metadata.totalAttempts, 1);
+
+    assert.equal(result.metadata.totalRequests, 1);
+
+    assert.equal(calls.length, 1);
+});
+
+
+// ========================================
+// TEST 36: QUALITY AUDIT INFORMATION
+// ========================================
+
+test("Records quality analysis information in generation attempt", async () => {
+
+    const { result } =
+
+        await executeQualityGeneration([
+
+            createGenerationResponse(
+                createExcessiveCirculationLayout()
+            )
+        ]);
+
+    assert.equal(result.isSuccessful, true);
+
+    const audit =
+        result.attempts[0].qualityAnalysis;
+
+    assert.ok(audit);
+
+    assert.equal(audit.attempted, true);
+
+    assert.equal(audit.isSuccessful, true);
+
+    assert.equal(
+
+        audit.status,
+
+        result.qualityReport.status
+    );
+
+    assert.equal(
+
+        audit.qualityScore,
+
+        result.qualityReport.qualityScore
+    );
+
+    assert.equal(
+
+        audit.qualityGrade,
+
+        result.qualityReport.qualityGrade
+    );
+
+    assert.equal(
+
+        audit.warningCount,
+
+        result.qualityReport.warnings.length
+    );
+
+    assert.ok(
+        Number.isFinite(audit.durationMs)
+    );
+
+    assert.ok(audit.durationMs >= 0);
+
+    assert.ok(
+
+        result.attempts[0].durationMs >=
+            audit.durationMs
+    );
+});
+
+
+// ========================================
+// TEST 37: QUALITY ANALYSIS CREDIT SAFETY
+// ========================================
+
+test("Does not add AI requests or token usage for quality analysis", async () => {
+
+    const { result, calls } =
+
+        await executeQualityGeneration([
+
+            createGenerationResponse(
+                createExcessiveCirculationLayout()
+            )
+        ]);
+
+    assert.equal(result.isSuccessful, true);
+
+    assert.equal(
+        result.qualityReport.isSuccessful,
+        true
+    );
+
+    assert.equal(calls.length, 1);
+
+    assert.equal(result.metadata.totalRequests, 1);
+
+    assert.equal(result.metadata.totalAttempts, 1);
+
+    assert.equal(result.metadata.totalNetworkRetries, 0);
+
+    assert.deepEqual(
+
+        result.metadata.usage,
+
+        {
+
+            inputTokens: 1000,
+
+            outputTokens: 500,
+
+            thinkingTokens: 200,
+
+            totalTokens: 1700
+        }
+    );
+});

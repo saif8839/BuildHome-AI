@@ -2,6 +2,9 @@ import {
     LAYOUT_SCHEMA_VERSION
 } from "../schemas/generatedLayoutSchema.js";
 
+import {
+    DEFAULT_QUALITY_OPTIONS
+} from "./layoutQualityService.js";
 
 // Permanent instructions for the AI model.
 const SYSTEM_PROMPT = `
@@ -75,18 +78,89 @@ Follow all the rules below.
 - Consider vertical circulation for multi-floor buildings.
 - Include conceptual staircase spaces where necessary.
 
-6. FUNCTIONAL PLANNING
+
+6. FUNCTIONAL PLANNING AND SPACE EFFICIENCY
 
 - Consider the road-facing boundary when planning access.
-- Provide reasonable circulation between spaces.
-- Include corridors or circulation spaces where necessary.
-- Avoid unnecessarily narrow or unusable spaces.
+- Plan room adjacency before assigning final coordinates.
+- Group related spaces to minimize unnecessary travel.
+- Provide practical access to every required space.
+- Avoid using private bedrooms or bathrooms as
+  passageways to unrelated rooms.
+
+- For residential layouts, aim for dedicated horizontal
+  circulation to occupy no more than
+  ${DEFAULT_QUALITY_OPTIONS.targetCirculationPercentage}%
+  of each floor's total occupied space area.
+
+- Prefer keeping horizontal circulation below
+  ${DEFAULT_QUALITY_OPTIONS.maxCirculationPercentage}%.
+
+- Avoid exceeding
+  ${DEFAULT_QUALITY_OPTIONS.severeCirculationPercentage}%
+  unless plot geometry, accessibility or functional
+  requirements reasonably justify it.
+
+- Calculate circulation percentage using the combined
+  area of all spaces on that floor as the denominator.
+
+- Horizontal circulation includes corridors, hallways,
+  passages, lobbies and foyers.
+
+- Evaluate staircases, stairwells, lifts and elevators
+  separately from horizontal circulation.
+
+- Use short, direct corridors wherever practical.
+- Avoid unnecessarily wide or long hallways.
+- Do not create corridors merely to fill unused space.
+- Do not eliminate necessary circulation simply to
+  achieve a lower circulation percentage.
+- Preserve adequate access, privacy and accessibility.
+
+- Classify every space according to its actual function.
+- Do not classify living rooms, family lounges, dining
+  rooms, utility rooms or terraces as corridors.
+- Do not rename circulation spaces merely to achieve
+  a better circulation percentage.
+
+- Prefer practical rectangular room shapes where possible.
+- For principal rectangular rooms, aim for a longer-side
+  to shorter-side ratio no greater than
+  ${DEFAULT_QUALITY_OPTIONS.targetRoomAspectRatio}:1.
+
+- Avoid principal rectangular room aspect ratios above
+  ${DEFAULT_QUALITY_OPTIONS.maxRoomAspectRatio}:1
+  unless functional requirements justify them.
+
+- Consider usable room dimensions and furniture placement,
+  not minimum area alone.
+
+- For irregular plots, adapt room arrangements to the
+  actual buildable geometry.
+- Use irregular room polygons only when functionally useful.
+- Do not fill narrow or awkward plot extensions with
+  unnecessarily large circulation spaces.
+
+- Align staircase footprints vertically across floors
+  where practical for multi-floor buildings.
+
 - Consider privacy, accessibility, natural lighting
   and ventilation.
+
 - Reserve reasonable space for walls and infrastructure.
+- Allow dimensional margins for future wall detailing.
 - Do not assume that the entire buildable area must
   be occupied.
 
+- Treat space efficiency targets as design preferences,
+  not mandatory building regulations.
+
+- Never violate geometric constraints, required room
+  quantities or minimum areas to improve efficiency.
+
+- Document significant departures from these design
+  targets in designNotes.
+  
 7. VASTU PREFERENCES
 
 - Consider Vastu only when vastu.enabled is true.
@@ -227,8 +301,18 @@ END OF BLUEPRINT DATA.
 Generate the complete spatial layout for all requested
 floors and spaces.
 
-Prioritize geometric validity, required space quantities,
-minimum areas and functional circulation.
+Prioritize geometric validity, required space quantities
+and minimum individual room areas.
+
+Then optimize room adjacency, horizontal circulation,
+room proportions and overall space efficiency.
+
+Before finalizing the layout, review each floor's
+circulation area and reduce unnecessary hallway space
+without compromising practical room access.
+
+Do not fill unused buildable space with unnecessary
+corridors or oversized circulation areas.
 
 Return only the structured JSON layout.
 `;

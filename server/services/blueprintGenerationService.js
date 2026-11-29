@@ -1,4 +1,3 @@
-
 import {
     generateBlueprintLayout
 } from "./aiGenerationService.js";
@@ -11,7 +10,9 @@ import {
     correctGeneratedLayout
 } from "./layoutCorrectionService.js";
 
-
+import {
+    analyzeLayoutQuality
+} from "./layoutQualityService.js";
 // --------------------------------------------------
 // DEFAULT GENERATION CONFIGURATION
 // --------------------------------------------------
@@ -116,7 +117,7 @@ const isRetryableGenerationError = (error) => {
         error?.name === "TypeError" &&
 
         error?.message?.toLowerCase() ===
-            "fetch failed" &&
+        "fetch failed" &&
 
         !error?.cause
     );
@@ -252,6 +253,9 @@ const generateValidatedBlueprint = async (
         dependencies.correct ??
         correctGeneratedLayout;
 
+    const analyzeQuality =
+        dependencies.analyzeQuality ??
+        analyzeLayoutQuality;
 
     const wait =
         dependencies.sleep ??
@@ -278,11 +282,11 @@ const generateValidatedBlueprint = async (
 
 
     let correction = null;
-
     let lastValidationReport = null;
 
-    let lastMetadata = null;
+    let qualityReport = null;
 
+    let lastMetadata = null;
 
     // --------------------------------------------------
     // BUILD FINAL RESULT
@@ -309,6 +313,8 @@ const generateValidatedBlueprint = async (
             generatedLayout,
 
             validationReport: lastValidationReport,
+
+            qualityReport,
 
             failure,
 
@@ -807,13 +813,115 @@ const generateValidatedBlueprint = async (
             Date.now() - attemptStartedAt;
 
 
-        // Accept valid layouts, including layouts
-        // containing non-blocking warnings.
+        // --------------------------------------------------
+        // ACCEPT VALID LAYOUT AND ANALYZE QUALITY
+        // --------------------------------------------------
 
         if (lastValidationReport.isValid === true) {
 
             attempt.status =
                 lastValidationReport.status;
+
+
+            const qualityStartedAt = Date.now();
+
+
+            try {
+
+                qualityReport = await analyzeQuality({
+
+                    generatedLayout:
+                        candidateLayout,
+
+                    validationReport:
+                        lastValidationReport
+                });
+
+
+                if (
+
+                    !qualityReport ||
+
+                    typeof qualityReport.isSuccessful
+                    !== "boolean"
+
+                ) {
+
+                    throw new Error(
+                        "Invalid quality analysis response."
+                    );
+                }
+
+            } catch (error) {
+
+                // Quality analysis is non-blocking.
+                // A quality service failure must not discard
+                // an otherwise geometrically valid blueprint.
+
+                qualityReport = {
+
+                    isSuccessful: false,
+
+                    status: "not_evaluated",
+
+                    qualityScore: null,
+
+                    qualityGrade: null,
+
+                    errors: [
+
+                        `Layout quality analysis failed: ${error?.message ?? String(error)
+                        }`
+                    ],
+
+                    warnings: [],
+
+                    recommendations: [],
+
+                    floorAnalysis: [],
+
+                    spaceAnalysis: [],
+
+                    summary: null
+                };
+            }
+
+
+            // Record quality analysis information for auditing.
+
+            attempt.qualityAnalysis = {
+
+                attempted: true,
+
+                isSuccessful:
+                    qualityReport.isSuccessful,
+
+                status:
+                    qualityReport.status,
+
+                qualityScore:
+                    qualityReport.qualityScore,
+
+                qualityGrade:
+                    qualityReport.qualityGrade,
+
+                warningCount:
+
+                    Array.isArray(qualityReport.warnings)
+
+                        ? qualityReport.warnings.length
+
+                        : 0,
+
+                durationMs:
+                    Date.now() - qualityStartedAt
+            };
+
+
+            // Include quality analysis in attempt duration.
+
+            attempt.durationMs =
+                Date.now() - attemptStartedAt;
 
 
             return createResult({
@@ -889,3 +997,5 @@ export {
 
     generateValidatedBlueprint
 };
+
+

@@ -14,6 +14,10 @@ import {
     generateValidatedBlueprint
 } from "../services/blueprintGenerationService.js";
 
+import {
+    generateArchitecturalBlueprint
+} from "../services/architecturalBlueprintService.js";
+
 
 // ==========================================
 // CREATE BLUEPRINT
@@ -127,7 +131,6 @@ const createBlueprint = async (req, res) => {
         setbacks: setbacks ?? []
     });
 
-    // Reject invalid plot geometry or impossible setbacks.
 
     if (!geometryResult.isValid) {
         return res.status(400).json({
@@ -570,8 +573,6 @@ const createBlueprint = async (req, res) => {
 
         setbacks: setbacks ?? [],
 
-        // Store server-calculated geometry.
-
         geometry: {
 
             plotArea: geometryResult.plotArea,
@@ -638,11 +639,95 @@ const generationOptions = Object.freeze({
 
 
 // ==========================================
+// SAFE ARCHITECTURAL PROCESSING
+// ==========================================
+
+// Architectural processing is independent of AI
+// generation and does not consume Gemini credits.
+//
+// Preserve the valid AI layout even if architectural
+// processing fails.
+
+const buildArchitecturalReport = async ({
+    blueprint,
+    generatedLayout,
+    generateArchitecture
+}) => {
+
+    try {
+
+        const report = await generateArchitecture({
+
+            blueprint: structuredClone(blueprint),
+
+            generatedLayout: structuredClone(
+                generatedLayout
+            )
+        });
+
+
+        if (
+            !report ||
+            typeof report !== "object" ||
+            typeof report.isSuccessful !== "boolean" ||
+            typeof report.isRenderable !== "boolean" ||
+            typeof report.isReadyForBlueprint !== "boolean"
+        ) {
+
+            throw new Error(
+                "Invalid architectural report."
+            );
+        }
+
+
+        return report;
+
+    } catch (error) {
+
+        console.error(
+            "Architectural blueprint processing failed:",
+            {
+                errorName: error?.name ?? "Error"
+            }
+        );
+
+
+        return {
+
+            isSuccessful: false,
+
+            status: "architectural_blueprint_failed",
+
+            schemaVersion: "1.0",
+
+            isRenderable: false,
+
+            isReadyForBlueprint: false,
+
+            isStructurallyVerified: false,
+
+            isBuildingCodeVerified: false,
+
+            errors: [
+                "Unable to complete architectural blueprint processing."
+            ],
+
+            warnings: [],
+
+            blueprint: null,
+
+            summary: null
+        };
+    }
+};
+
+
+// ==========================================
 // INJECTABLE GENERATION HANDLER FACTORY
 // ==========================================
 
 // Production uses the real Mongoose model and
-// generation service.
+// generation services.
 //
 // Tests can provide mocked dependencies without
 // accessing MongoDB or consuming Gemini credits.
@@ -651,7 +736,9 @@ const createGenerationHandlers = ({
 
     model = Blueprint,
 
-    generate = generateValidatedBlueprint
+    generate = generateValidatedBlueprint,
+
+    generateArchitecture = generateArchitecturalBlueprint
 
 } = {}) => {
 
@@ -665,6 +752,7 @@ const createGenerationHandlers = ({
         let lockedBlueprint = null;
 
         let generationResult = null;
+
 
         try {
 
@@ -725,7 +813,7 @@ const createGenerationHandlers = ({
                 if (
                     !blueprint.generatedLayout ||
                     blueprint.validationReport?.isValid
-                        !== true
+                    !== true
                 ) {
                     return res.status(409).json({
                         message:
@@ -733,13 +821,104 @@ const createGenerationHandlers = ({
                     });
                 }
 
+
+                // Reuse the saved architectural report
+                // when available.
+
+                if (blueprint.architecturalReport != null) {
+
+                    return res.status(200).json({
+
+                        message:
+                            "Blueprint has already been generated.",
+
+                        reusedExistingLayout: true,
+
+                        blueprint
+                    });
+                }
+
+
+                // Older completed blueprints may not
+                // have an architectural report.
+                //
+                // Process the saved layout without
+                // requesting another AI generation.
+
+                const architecturalReport =
+                    await buildArchitecturalReport({
+
+                        blueprint: blueprint.toObject(),
+
+                        generatedLayout:
+                            blueprint.generatedLayout,
+
+                        generateArchitecture
+                    });
+
+
+                const updatedBlueprint =
+                    await model.findOneAndUpdate(
+
+                        {
+                            _id: blueprintId,
+
+                            user: userId,
+
+                            status: "completed",
+
+                            architecturalReport: null
+                        },
+
+                        {
+                            $set: {
+                                architecturalReport
+                            }
+                        },
+
+                        {
+                            returnDocument: "after",
+
+                            runValidators: true
+                        }
+                    );
+
+
+                // Another concurrent request may have
+                // already saved the architectural report.
+
+                const savedBlueprint =
+                    updatedBlueprint ??
+                    await model.findOne({
+
+                        _id: blueprintId,
+
+                        user: userId
+                    });
+
+
+                if (
+                    !savedBlueprint ||
+                    savedBlueprint.status !== "completed" ||
+                    savedBlueprint.architecturalReport == null
+                ) {
+
+                    return res.status(409).json({
+
+                        message:
+                            "Blueprint status changed. Retrieve its current status before trying again."
+                    });
+                }
+
+
                 return res.status(200).json({
+
                     message:
-                        "Blueprint has already been generated.",
+                        "Architectural processing completed for the existing layout.",
 
                     reusedExistingLayout: true,
 
-                    blueprint
+                    blueprint: savedBlueprint
                 });
             }
 
@@ -753,6 +932,7 @@ const createGenerationHandlers = ({
                     .includes(blueprint.status)
             ) {
                 return res.status(409).json({
+
                     message:
                         "Blueprint generation is already in progress.",
 
@@ -778,9 +958,10 @@ const createGenerationHandlers = ({
                 ) ||
 
                 blueprint.geometry.buildableRegions.length
-                    === 0
+                === 0
             ) {
                 return res.status(422).json({
+
                     message:
                         "Blueprint does not contain valid generation prerequisites."
                 });
@@ -789,12 +970,13 @@ const createGenerationHandlers = ({
 
             if (
                 blueprint.feasibilityReport?.isValid
-                    !== true ||
+                !== true ||
 
                 blueprint.feasibilityReport?.isFeasible
-                    === false
+                === false
             ) {
                 return res.status(422).json({
+
                     message:
                         "Blueprint feasibility requirements are not satisfied.",
 
@@ -840,6 +1022,8 @@ const createGenerationHandlers = ({
 
                             optimizationReport: null,
 
+                            architecturalReport: null,
+
                             generationMetadata: null,
 
                             generationAttempts: []
@@ -847,9 +1031,6 @@ const createGenerationHandlers = ({
                     },
 
                     {
-                        // Return the updated document.
-                        // Compatible with modern Mongoose.
-
                         returnDocument: "after",
 
                         runValidators: true
@@ -859,6 +1040,7 @@ const createGenerationHandlers = ({
 
             if (!lockedBlueprint) {
                 return res.status(409).json({
+
                     message:
                         "Blueprint status changed. Retrieve its current status before trying again."
                 });
@@ -891,7 +1073,31 @@ const createGenerationHandlers = ({
                 generationResult.generatedLayout != null &&
 
                 generationResult.validationReport?.isValid
-                    === true;
+                === true;
+
+
+            // ==============================
+            // ARCHITECTURAL BLUEPRINT
+            // PROCESSING
+            // ==============================
+
+            // Only process the final validated layout.
+            // No additional AI requests are made.
+
+            const architecturalReport =
+                generationSuccessful
+
+                    ? await buildArchitecturalReport({
+
+                        blueprint: lockedBlueprint.toObject(),
+
+                        generatedLayout:
+                            generationResult.generatedLayout,
+
+                        generateArchitecture
+                    })
+
+                    : null;
 
 
             // ==============================
@@ -900,6 +1106,9 @@ const createGenerationHandlers = ({
 
             // Never persist an invalid generated layout
             // as the final selected blueprint.
+            //
+            // Architectural readiness is independent
+            // of successful AI layout generation.
 
             const persistenceData = {
 
@@ -922,6 +1131,8 @@ const createGenerationHandlers = ({
                 optimizationReport:
                     generationResult.optimizationReport
                     ?? null,
+
+                architecturalReport,
 
                 generationMetadata:
                     generationResult.metadata
@@ -960,9 +1171,6 @@ const createGenerationHandlers = ({
                     },
 
                     {
-                        // Return the updated document.
-                        // Compatible with modern Mongoose.
-
                         returnDocument: "after",
 
                         runValidators: true
@@ -992,9 +1200,11 @@ const createGenerationHandlers = ({
 
                 const retryable =
                     generationResult.failure?.retryable
-                        === true;
+                    === true;
+
 
                 let responseStatus = 502;
+
 
                 if (retryable) {
 
@@ -1036,7 +1246,12 @@ const createGenerationHandlers = ({
             return res.status(200).json({
 
                 message:
-                    "Blueprint generated successfully.",
+                    architecturalReport?.isReadyForBlueprint
+                    === true
+
+                        ? "Architectural blueprint generated successfully."
+
+                        : "Layout generated successfully. Architectural review is required.",
 
                 reusedExistingLayout: false,
 
@@ -1101,6 +1316,8 @@ const createGenerationHandlers = ({
                                     generationResult
                                         ?.optimizationReport
                                     ?? null,
+
+                                architecturalReport: null,
 
                                 generationMetadata:
                                     generationResult
@@ -1225,6 +1442,12 @@ const createGenerationHandlers = ({
             // 4. RETURN SAVED BLUEPRINT
             // ==============================
 
+            // Return saved layout, architectural geometry,
+            // readiness reports and generation metadata.
+            //
+            // No AI or architectural processing is
+            // performed during retrieval.
+
             return res.status(200).json({
 
                 message:
@@ -1275,7 +1498,7 @@ const createGenerationHandlers = ({
 // ==========================================
 
 // Without custom dependencies, the factory uses
-// the real Blueprint model and generation service.
+// the real Blueprint model and generation services.
 
 const {
 

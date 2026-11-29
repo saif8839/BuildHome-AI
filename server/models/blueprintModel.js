@@ -391,6 +391,11 @@ const blueprintSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.Mixed,
         default: null
     },
+    // Final architectural blueprint and readiness report.
+    architecturalReport: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
 
     generationMetadata: {
         type: mongoose.Schema.Types.Mixed,

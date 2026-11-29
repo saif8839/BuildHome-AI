@@ -160,6 +160,8 @@ const createBlueprintFixture = (
 
     optimizationReport: null,
 
+    architecturalReport: null,
+
     generationMetadata: null,
 
     generationAttempts: [],
@@ -418,6 +420,12 @@ const createMockModel = (
                     return false;
                 }
 
+            } else if (value === null) {
+
+                if (storedBlueprint[key] != null) {
+                    return false;
+                }
+
             } else if (
                 String(storedBlueprint[key])
                 !== String(value)
@@ -531,13 +539,36 @@ const createMockModel = (
 // TEST HARNESS
 // ==========================================
 
+const createArchitecturalResult = (overrides = {}) => ({
+    isSuccessful: true,
+    status: "architectural_blueprint_ready",
+    schemaVersion: "1.0",
+    isRenderable: true,
+    isReadyForBlueprint: true,
+    isStructurallyVerified: false,
+    isBuildingCodeVerified: false,
+    errors: [],
+    warnings: [],
+    blueprint: {
+        unit: "ft",
+        floors: []
+    },
+    summary: null,
+    ...overrides
+});
+
+
 const createHarness = ({
 
     blueprint = createBlueprintFixture(),
 
     result = createSuccessfulResult(),
 
-    generateImplementation
+    generateImplementation,
+
+    architecturalResult = createArchitecturalResult(),
+
+    generateArchitectureImplementation
 
 } = {}) => {
 
@@ -569,11 +600,25 @@ const createHarness = ({
     };
 
 
+    const architecturalCalls = [];
+
+    const generateArchitecture = async input => {
+        architecturalCalls.push(structuredClone(input));
+
+        if (generateArchitectureImplementation) {
+            return generateArchitectureImplementation(input);
+        }
+
+        return structuredClone(architecturalResult);
+    };
+
     const handlers = createGenerationHandlers({
 
         model: database.model,
 
-        generate
+        generate,
+
+        generateArchitecture
     });
 
 
@@ -583,7 +628,9 @@ const createHarness = ({
 
         ...database,
 
-        generationCalls
+        generationCalls,
+
+        architecturalCalls
     };
 };
 
@@ -724,7 +771,10 @@ test(
                     result.generatedLayout,
 
                 validationReport:
-                    result.validationReport
+                    result.validationReport,
+
+                architecturalReport:
+                    createArchitecturalResult()
             })
         });
 
@@ -1983,3 +2033,196 @@ test(
     }
 );
 
+
+
+
+// ==========================================
+// ARCHITECTURAL INTEGRATION TESTS
+// ==========================================
+
+test(
+    "36. Persists the architectural report",
+    async () => {
+        const architecturalResult = createArchitecturalResult();
+        const result = createSuccessfulResult();
+
+        const harness = createHarness({
+            result,
+            architecturalResult
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(createRequest(), res);
+
+        const stored = harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+        assert.equal(stored.status, "completed");
+        assert.equal(harness.architecturalCalls.length, 1);
+        assert.equal(harness.generationCalls.length, 1);
+
+        assert.deepEqual(
+            harness.architecturalCalls[0].generatedLayout,
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+            stored.architecturalReport,
+            architecturalResult
+        );
+
+        assert.deepEqual(
+            res.body.blueprint.architecturalReport,
+            architecturalResult
+        );
+    }
+);
+
+
+test(
+    "37. Backfills older blueprints without AI generation",
+    async () => {
+        const result = createSuccessfulResult();
+        const architecturalResult = createArchitecturalResult();
+
+        const blueprint = createBlueprintFixture({
+            status: "completed",
+            generatedLayout: result.generatedLayout,
+            validationReport: result.validationReport
+        });
+
+        delete blueprint.architecturalReport;
+
+        const harness = createHarness({
+            blueprint,
+            architecturalResult
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(createRequest(), res);
+
+        const stored = harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.reusedExistingLayout, true);
+        assert.equal(harness.generationCalls.length, 0);
+        assert.equal(harness.architecturalCalls.length, 1);
+        assert.equal(harness.calls.findOneAndUpdate.length, 1);
+        assert.equal(stored.status, "completed");
+
+        assert.deepEqual(
+            stored.generatedLayout,
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+            stored.architecturalReport,
+            architecturalResult
+        );
+    }
+);
+
+
+test(
+    "38. Preserves valid layout when architecture fails",
+    async () => {
+        const result = createSuccessfulResult();
+
+        const harness = createHarness({
+            result,
+
+            generateArchitectureImplementation: async () => {
+                throw new Error("Mock architectural failure");
+            }
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(createRequest(), res);
+
+        const stored = harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 200);
+        assert.equal(stored.status, "completed");
+        assert.equal(stored.validationReport.isValid, true);
+        assert.equal(stored.architecturalReport.isSuccessful, false);
+        assert.equal(stored.architecturalReport.isRenderable, false);
+        assert.equal(stored.architecturalReport.isReadyForBlueprint, false);
+        assert.equal(harness.generationCalls.length, 1);
+
+        assert.deepEqual(
+            stored.generatedLayout,
+            result.generatedLayout
+        );
+    }
+);
+
+
+test(
+    "39. Reuses saved architecture without reprocessing",
+    async () => {
+        const harness = createHarness();
+
+        const firstResponse = createResponse();
+        const secondResponse = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(),
+            firstResponse
+        );
+
+        const updateCount =
+            harness.calls.findOneAndUpdate.length;
+
+        await harness.generateBlueprint(
+            createRequest(),
+            secondResponse
+        );
+
+        assert.equal(firstResponse.statusCode, 200);
+        assert.equal(secondResponse.statusCode, 200);
+        assert.equal(secondResponse.body.reusedExistingLayout, true);
+        assert.equal(harness.generationCalls.length, 1);
+        assert.equal(harness.architecturalCalls.length, 1);
+
+        assert.equal(
+            harness.calls.findOneAndUpdate.length,
+            updateCount
+        );
+
+        assert.deepEqual(
+            firstResponse.body.blueprint.architecturalReport,
+            secondResponse.body.blueprint.architecturalReport
+        );
+    }
+);
+
+
+test(
+    "40. Skips architecture for invalid AI layouts",
+    async () => {
+        const result = createSuccessfulResult({
+            validationReport: {
+                isValid: false,
+                status: "invalid",
+                errors: ["Mock invalid layout"],
+                warnings: []
+            }
+        });
+
+        const harness = createHarness({ result });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(createRequest(), res);
+
+        const stored = harness.getStoredBlueprint();
+
+        assert.equal(res.statusCode, 422);
+        assert.equal(stored.status, "failed");
+        assert.equal(stored.architecturalReport, null);
+        assert.equal(harness.architecturalCalls.length, 0);
+    }
+);

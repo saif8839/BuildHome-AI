@@ -774,3 +774,431 @@ test("Does not mutate blueprint or optimization feedback", () => {
         optimizationSnapshot
     );
 });
+
+// ==========================================
+// ARCHITECTURAL PROMPT REGRESSION TESTS
+// ==========================================
+
+const extractArchitecturalInstructions = (result) => {
+
+    assert.ok(
+        result.systemPrompt,
+        "System prompt is missing."
+    );
+
+    const match = result.systemPrompt.match(
+
+        /6A\. ARCHITECTURAL GEOMETRY AND OPENING READINESS([\s\S]*?)7\. VASTU PREFERENCES/
+
+    );
+
+    assert.ok(
+        match,
+        "Architectural instructions are missing."
+    );
+
+    // Normalize whitespace to avoid failures caused
+    // solely by line wrapping or line endings.
+
+    return match[1]
+        .replace(/\s+/g, " ")
+        .trim();
+
+};
+
+
+const assertArchitecturalInstructions = (
+    instructions,
+    expectedPatterns
+) => {
+
+    for (const pattern of expectedPatterns) {
+
+        assert.match(
+            instructions,
+            pattern,
+            `Missing architectural instruction: ${pattern}`
+        );
+
+    }
+
+};
+
+
+// ==========================================
+// TEST 22
+// ==========================================
+
+test("22. Includes physical wall thickness and buildable boundary clearance", () => {
+
+    const result = buildBlueprintPrompt(
+        createBlueprint()
+    );
+
+    const instructions =
+        extractArchitecturalInstructions(result);
+
+    assertArchitecturalInstructions(
+
+        instructions,
+
+        [
+
+            /PHYSICAL WALL THICKNESS/,
+
+            /conceptual wall centerlines/i,
+
+            /exterior wall thickness is 0\.75 ft or 0\.2286 m/i,
+
+            /interior wall thickness is 0\.375 ft or 0\.1143 m/i,
+
+            /at least 0\.375 ft or 0\.1143 m inside the buildable region boundary/i,
+
+            /including excluded holes/i,
+
+            /full physical wall geometry remains inside the permitted buildable region/i,
+
+            /coincident boundary segments/i,
+
+            /Do not create artificial gaps/i
+
+        ]
+
+    );
+
+});
+
+
+// ==========================================
+// TEST 23
+// ==========================================
+
+test("23. Preserves minimum net usable room area after physical wall generation", () => {
+
+    const result = buildBlueprintPrompt(
+        createBlueprint()
+    );
+
+    const instructions =
+        extractArchitecturalInstructions(result);
+
+    assertArchitecturalInstructions(
+
+        instructions,
+
+        [
+
+            /NET USABLE ROOM AREA/,
+
+            /Required minimum room areas must remain satisfied after accounting for physical wall thickness/i,
+
+            /Gross polygon area is not equivalent to net usable room area/i,
+
+            /Provide sufficient dimensional margins/i,
+
+            /below the requested minimum/i,
+
+            /Consider both usable room dimensions and area/i,
+
+            /Do not reduce required room sizes merely to improve circulation efficiency/i
+
+        ]
+
+    );
+
+});
+
+
+// ==========================================
+// TEST 24
+// ==========================================
+
+test("24. Includes door dimensions and minimum supporting wall lengths", () => {
+
+    const result = buildBlueprintPrompt(
+        createBlueprint()
+    );
+
+    const instructions =
+        extractArchitecturalInstructions(result);
+
+    assertArchitecturalInstructions(
+
+        instructions,
+
+        [
+
+            /DOOR OPENING REQUIREMENTS/,
+
+            /standard interior door width is 3 ft or 0\.9144 m/i,
+
+            /bathroom door width is 2\.5 ft or 0\.762 m/i,
+
+            /main entrance width is 3\.5 ft or 1\.0668 m/i,
+
+            /minimum clearance of 0\.75 ft or 0\.2286 m at both ends/i,
+
+            /standard interior door therefore requires a continuous shared wall segment of at least 4\.5 ft or 1\.3716 m/i,
+
+            /bathroom door requires a continuous shared wall segment of at least 4 ft or 1\.2192 m/i,
+
+            /main entrance requires a continuous exterior wall segment of at least 5 ft or 1\.524 m/i,
+
+            /Evaluate actual continuous shared wall segments/i,
+
+            /Corner contact alone does not provide a valid connection/i,
+
+            /Do not rely on disconnected short wall segments/i,
+
+            /Allow sufficient wall length for multiple openings/i
+
+        ]
+
+    );
+
+});
+
+
+// ==========================================
+// TEST 25
+// ==========================================
+
+test("25. Protects hallway connectivity and prevents private room circulation", () => {
+
+    const result = buildBlueprintPrompt(
+        createBlueprint()
+    );
+
+    const instructions =
+        extractArchitecturalInstructions(result);
+
+    assertArchitecturalInstructions(
+
+        instructions,
+
+        [
+
+            /CONNECTED ROOM ACCESS/,
+
+            /continuous access network from the main entrance to every space/i,
+
+            /exterior wall of a public or circulation space/i,
+
+            /Connect rooms through sufficiently long shared walls/i,
+
+            /Public spaces and dedicated circulation spaces should provide access to private rooms/i,
+
+            /Never rely on bedrooms, bathrooms, toilets or other private rooms as passageways/i,
+
+            /Avoid isolated rooms and disconnected circulation networks/i,
+
+            /Prefer hallway widths of at least 5 ft or 1\.524 m/i,
+
+            /A 4 ft shared wall is insufficient for a standard 3 ft door/i,
+
+            /Do not sacrifice door placement or connectivity merely to reduce the circulation percentage/i,
+
+            /connected access routes from the staircase spaces to every room/i
+
+        ]
+
+    );
+
+});
+
+
+// ==========================================
+// TEST 26
+// ==========================================
+
+test("26. Includes exterior window requirements and staircase alignment", () => {
+
+    const result = buildBlueprintPrompt(
+        createBlueprint()
+    );
+
+    const instructions =
+        extractArchitecturalInstructions(result);
+
+    assertArchitecturalInstructions(
+
+        instructions,
+
+        [
+
+            /EXTERIOR WINDOW REQUIREMENTS/,
+
+            /Bedrooms, living rooms, kitchens and bathrooms should have suitable exterior wall connections/i,
+
+            /standard window width is 4 ft or 1\.2192 m/i,
+
+            /bathroom window width is 2 ft or 0\.6096 m/i,
+
+            /standard window requires a continuous exterior wall segment of at least 5\.5 ft or 1\.6764 m/i,
+
+            /bathroom window requires a continuous exterior wall segment of at least 3\.5 ft or 1\.0668 m/i,
+
+            /Do not rely on interior shared walls for exterior window placement/i,
+
+            /competition between doors and windows/i,
+
+            /MULTI-FLOOR CONNECTIVITY/,
+
+            /Align corresponding staircase footprints across adjacent floors/i,
+
+            /Maintain at least 90 percent overlap/i,
+
+            /corresponding usable staircase footprints in both directions/i,
+
+            /Ensure each staircase connects to the circulation network/i,
+
+            /not structural verification/i
+
+        ]
+
+    );
+
+});
+
+
+// ==========================================
+// TEST 27
+// ==========================================
+
+test("27. Preserves architectural instructions across all AI generation modes", () => {
+
+    const blueprint = createBlueprint();
+
+    const blueprintSnapshot =
+        structuredClone(blueprint);
+
+    const initial = buildBlueprintPrompt(
+        blueprint
+    );
+
+    const correction = buildBlueprintPrompt(
+
+        blueprint,
+
+        {
+            correction: createCorrection()
+        }
+
+    );
+
+    const optimization = buildBlueprintPrompt(
+
+        blueprint,
+
+        {
+            optimization: createOptimization()
+        }
+
+    );
+
+    const initialInstructions =
+        extractArchitecturalInstructions(initial);
+
+    const correctionInstructions =
+        extractArchitecturalInstructions(correction);
+
+    const optimizationInstructions =
+        extractArchitecturalInstructions(optimization);
+
+    assert.equal(
+
+        initialInstructions,
+
+        correctionInstructions
+
+    );
+
+    assert.equal(
+
+        initialInstructions,
+
+        optimizationInstructions
+
+    );
+
+    for (const instructions of [
+
+        initialInstructions,
+
+        correctionInstructions,
+
+        optimizationInstructions
+
+    ]) {
+
+        assertArchitecturalInstructions(
+
+            instructions,
+
+            [
+
+                /PHYSICAL WALL THICKNESS/,
+
+                /NET USABLE ROOM AREA/,
+
+                /DOOR OPENING REQUIREMENTS/,
+
+                /CONNECTED ROOM ACCESS/,
+
+                /EXTERIOR WINDOW REQUIREMENTS/,
+
+                /MULTI-FLOOR CONNECTIVITY/,
+
+                /FINAL ARCHITECTURAL SELF-CHECK/,
+
+                /Preserve these architectural requirements during initial generation, correction and optimization/i,
+
+                /Never mix feet and metres/i,
+
+                /not verified building regulations/i,
+
+                /Do not generate additional wall, door or window properties outside the supplied output schema/i,
+
+                /backend independently generates and validates physical architectural elements/i,
+
+                /without claiming architectural readiness/i
+
+            ]
+
+        );
+
+    }
+
+    assert.match(
+
+        initial.userPrompt,
+
+        /Generate a conceptual building layout/
+
+    );
+
+    assert.match(
+
+        correction.userPrompt,
+
+        /CORRECTION DATA:/
+
+    );
+
+    assert.match(
+
+        optimization.userPrompt,
+
+        /OPTIMIZATION DATA:/
+
+    );
+
+    assert.deepEqual(
+
+        blueprint,
+
+        blueprintSnapshot
+
+    );
+
+});

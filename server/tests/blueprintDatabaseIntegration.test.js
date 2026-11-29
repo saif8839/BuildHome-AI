@@ -1571,3 +1571,623 @@ test(
         assert.ok(stored.errorMessage);
     }
 );
+
+// ==========================================
+// ARCHITECTURAL DATABASE INTEGRATION
+// ==========================================
+
+const createArchitecturalDatabaseResult = () => {
+
+    const result = createSuccessfulResult();
+
+    result.generatedLayout.floors[0].spaces = [
+
+        {
+            id: "bedroom-1",
+
+            spaceType: "bedroom",
+
+            name: "Bedroom",
+
+            boundary: [
+                { x: 5, y: 7 },
+                { x: 19, y: 7 },
+                { x: 19, y: 19 },
+                { x: 5, y: 19 }
+            ],
+
+            notes: ""
+        }
+    ];
+
+    return result;
+};
+
+
+// ==========================================
+// TEST 16 — ARCHITECTURAL REPORT PERSISTENCE
+// ==========================================
+
+test(
+    "16. Persists real architectural geometry in MongoDB",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        assert.equal(
+            blueprint.architecturalReport,
+            null
+        );
+
+        const result =
+            createArchitecturalDatabaseResult();
+
+        const harness = createHarness({
+            result
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            res
+        );
+
+        assert.equal(res.statusCode, 200);
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.equal(
+            stored.status,
+            "completed"
+        );
+
+        assert.ok(
+            stored.architecturalReport
+        );
+
+        const report =
+            stored.architecturalReport;
+
+        assert.equal(
+            report.isSuccessful,
+            true,
+            JSON.stringify(report.errors)
+        );
+
+        assert.equal(
+            report.isRenderable,
+            true
+        );
+
+        assert.equal(
+            report.schemaVersion,
+            "1.0"
+        );
+
+        assert.equal(
+            report.isStructurallyVerified,
+            false
+        );
+
+        assert.equal(
+            report.isBuildingCodeVerified,
+            false
+        );
+
+        assert.equal(
+            report.blueprint.floors.length,
+            1
+        );
+
+        const floor =
+            report.blueprint.floors[0];
+
+        assert.ok(
+            floor.walls.length > 0
+        );
+
+        assert.ok(
+            floor.spaces.length > 0
+        );
+
+        assert.ok(
+            floor.openings.length > 0
+        );
+
+        assert.ok(
+            floor.wallRegions.length > 0
+        );
+
+        assert.deepEqual(
+            stored.generatedLayout,
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+            report,
+            res.body.blueprint.architecturalReport
+        );
+
+        assert.equal(
+            harness.getGenerationCalls(),
+            1
+        );
+    }
+);
+
+
+// ==========================================
+// TEST 17 — ARCHITECTURAL GEOMETRY RETRIEVAL
+// ==========================================
+
+test(
+    "17. Retrieves persisted architectural geometry without regeneration",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const harness = createHarness({
+
+            result:
+                createArchitecturalDatabaseResult()
+        });
+
+        const generationResponse =
+            createResponse();
+
+        await harness.generateBlueprint(
+
+            createRequest(blueprint._id),
+
+            generationResponse
+        );
+
+        assert.equal(
+            generationResponse.statusCode,
+            200
+        );
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.ok(
+            stored.architecturalReport
+        );
+
+        assert.equal(
+            stored.architecturalReport.isRenderable,
+            true
+        );
+
+        let generationCalls = 0;
+
+        let architecturalCalls = 0;
+
+        const retrievalHandlers =
+            createGenerationHandlers({
+
+                model: TestBlueprint,
+
+                generate: async () => {
+
+                    generationCalls++;
+
+                    throw new Error(
+                        "Retrieval must not call AI."
+                    );
+                },
+
+                generateArchitecture: async () => {
+
+                    architecturalCalls++;
+
+                    throw new Error(
+                        "Retrieval must not regenerate architecture."
+                    );
+                }
+            });
+
+        const retrievalResponse =
+            createResponse();
+
+        await retrievalHandlers.getBlueprint(
+
+            createRequest(blueprint._id),
+
+            retrievalResponse
+        );
+
+        assert.equal(
+            retrievalResponse.statusCode,
+            200
+        );
+
+        assert.deepEqual(
+
+            retrievalResponse.body.blueprint
+                .architecturalReport,
+
+            stored.architecturalReport
+        );
+
+        assert.equal(
+            generationCalls,
+            0
+        );
+
+        assert.equal(
+            architecturalCalls,
+            0
+        );
+
+        const afterRetrieval =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.deepEqual(
+
+            afterRetrieval.updatedAt,
+
+            stored.updatedAt
+        );
+    }
+);
+
+
+// ==========================================
+// TEST 18 — LEGACY BLUEPRINT BACKFILL
+// ==========================================
+
+test(
+    "18. Backfills older MongoDB blueprints without another AI call",
+
+    async () => {
+
+        const result =
+            createArchitecturalDatabaseResult();
+
+        const blueprint =
+            await createStoredBlueprint({
+
+                status: "completed",
+
+                generatedLayout:
+                    result.generatedLayout,
+
+                validationReport:
+                    result.validationReport,
+
+                qualityReport:
+                    result.qualityReport,
+
+                optimizationReport:
+                    result.optimizationReport,
+
+                generationMetadata:
+                    result.metadata,
+
+                generationAttempts:
+                    result.attempts
+            });
+
+
+        // Simulate an older database document created
+        // before architecturalReport was introduced.
+
+        await TestBlueprint.collection.updateOne(
+
+            {
+                _id: blueprint._id
+            },
+
+            {
+                $unset: {
+                    architecturalReport: ""
+                }
+            }
+        );
+
+        const legacyDocument =
+            await TestBlueprint.collection.findOne({
+
+                _id: blueprint._id
+            });
+
+        assert.equal(
+
+            Object.hasOwn(
+                legacyDocument,
+                "architecturalReport"
+            ),
+
+            false
+        );
+
+        const harness = createHarness({
+
+            generateImplementation: async () => {
+
+                throw new Error(
+                    "Legacy backfill must not call AI."
+                );
+            }
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+
+            createRequest(blueprint._id),
+
+            res
+        );
+
+        assert.equal(
+            res.statusCode,
+            200
+        );
+
+        assert.equal(
+            res.body.reusedExistingLayout,
+            true
+        );
+
+        assert.equal(
+            harness.getGenerationCalls(),
+            0
+        );
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.equal(
+            stored.status,
+            "completed"
+        );
+
+        assert.ok(
+            stored.architecturalReport
+        );
+
+        assert.equal(
+            stored.architecturalReport.isSuccessful,
+            true
+        );
+
+        assert.equal(
+            stored.architecturalReport.isRenderable,
+            true
+        );
+
+        assert.deepEqual(
+
+            stored.generatedLayout,
+
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+
+            stored.generationMetadata,
+
+            result.metadata
+        );
+
+        assert.deepEqual(
+
+            stored.generationAttempts,
+
+            result.attempts
+        );
+
+
+        // Subsequent requests must reuse the report.
+
+        let architecturalCalls = 0;
+
+        const reuseHandlers =
+            createGenerationHandlers({
+
+                model: TestBlueprint,
+
+                generate: async () => {
+
+                    throw new Error(
+                        "Reuse must not call AI."
+                    );
+                },
+
+                generateArchitecture: async () => {
+
+                    architecturalCalls++;
+
+                    throw new Error(
+                        "Reuse must not regenerate architecture."
+                    );
+                }
+            });
+
+        const secondResponse =
+            createResponse();
+
+        await reuseHandlers.generateBlueprint(
+
+            createRequest(blueprint._id),
+
+            secondResponse
+        );
+
+        assert.equal(
+            secondResponse.statusCode,
+            200
+        );
+
+        assert.equal(
+            secondResponse.body.reusedExistingLayout,
+            true
+        );
+
+        assert.equal(
+            architecturalCalls,
+            0
+        );
+
+        assert.deepEqual(
+
+            secondResponse.body.blueprint
+                .architecturalReport,
+
+            stored.architecturalReport
+        );
+    }
+);
+
+
+// ==========================================
+// TEST 19 — ARCHITECTURAL FAILURE RECOVERY
+// ==========================================
+
+test(
+    "19. Preserves valid MongoDB layouts when architectural processing fails",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const result =
+            createArchitecturalDatabaseResult();
+
+        let generationCalls = 0;
+
+        let architecturalCalls = 0;
+
+        const handlers =
+            createGenerationHandlers({
+
+                model: TestBlueprint,
+
+                generate: async () => {
+
+                    generationCalls++;
+
+                    return structuredClone(result);
+                },
+
+                generateArchitecture: async () => {
+
+                    architecturalCalls++;
+
+                    throw new Error(
+                        "Mock architectural processing failure"
+                    );
+                }
+            });
+
+        const res = createResponse();
+
+        await handlers.generateBlueprint(
+
+            createRequest(blueprint._id),
+
+            res
+        );
+
+        assert.equal(
+            res.statusCode,
+            200
+        );
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.equal(
+            stored.status,
+            "completed"
+        );
+
+        assert.equal(
+            stored.errorMessage,
+            null
+        );
+
+        assert.deepEqual(
+
+            stored.generatedLayout,
+
+            result.generatedLayout
+        );
+
+        assert.deepEqual(
+
+            stored.validationReport,
+
+            result.validationReport
+        );
+
+        assert.deepEqual(
+
+            stored.generationMetadata,
+
+            result.metadata
+        );
+
+        assert.ok(
+            stored.architecturalReport
+        );
+
+        assert.equal(
+            stored.architecturalReport.isSuccessful,
+            false
+        );
+
+        assert.equal(
+            stored.architecturalReport.status,
+            "architectural_blueprint_failed"
+        );
+
+        assert.equal(
+            stored.architecturalReport.isRenderable,
+            false
+        );
+
+        assert.equal(
+            stored.architecturalReport.isReadyForBlueprint,
+            false
+        );
+
+        assert.equal(
+            stored.architecturalReport.blueprint,
+            null
+        );
+
+        assert.ok(
+            stored.architecturalReport.errors.length > 0
+        );
+
+        assert.equal(
+            generationCalls,
+            1
+        );
+
+        assert.equal(
+            architecturalCalls,
+            1
+        );
+    }
+);

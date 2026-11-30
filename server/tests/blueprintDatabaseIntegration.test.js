@@ -1,4 +1,4 @@
-
+import User from "../models/userModel.js";
 
 import test, {
     before,
@@ -44,6 +44,8 @@ let connection = null;
 
 let TestBlueprint = null;
 
+let TestUser = null;
+
 let isolationVerified = false;
 
 
@@ -67,10 +69,10 @@ const verifyIsolation = () => {
         TEST_DATABASE_NAME
     );
 
-   assert.match(
-    connection.name,
-    /^buildhome_test_[a-f0-9]{20}$/
-);
+    assert.match(
+        connection.name,
+        /^buildhome_test_[a-f0-9]{20}$/
+    );
 };
 
 
@@ -123,6 +125,18 @@ before(async () => {
 
     await TestBlueprint.createIndexes();
 
+    TestUser = connection.model(
+
+        "User",
+
+        User.schema.clone()
+
+    );
+
+    await TestUser.createCollection();
+
+    await TestUser.createIndexes();
+
     console.log(
         "Isolated test database connected:",
         TEST_DATABASE_NAME
@@ -134,11 +148,63 @@ before(async () => {
 // RESET TEST COLLECTION
 // ==========================================
 
+
 beforeEach(async () => {
 
     verifyIsolation();
 
+    assert.equal(TestBlueprint.db, connection);
+
+    assert.equal(TestUser.db, connection);
+
     await TestBlueprint.deleteMany({});
+
+    await TestUser.deleteMany({});
+
+    await TestUser.create([
+
+        {
+
+            _id: USER_ID,
+
+            name: "Blueprint Test User",
+
+            email: "blueprint-test@example.com",
+
+            password: "test-only-password",
+
+            phone: "9000000001",
+
+            role: "user",
+
+            isActive: true,
+
+            credits: 25
+
+        },
+
+        {
+
+            _id: OTHER_USER_ID,
+
+            name: "Other Test User",
+
+            email: "other-test@example.com",
+
+            password: "test-only-password",
+
+            phone: "9000000002",
+
+            role: "user",
+
+            isActive: true,
+
+            credits: 25
+
+        }
+
+    ]);
+
 });
 
 
@@ -332,12 +398,11 @@ const createSuccessfulResult = (
                         spaceType: "bedroom",
 
                         name: "Bedroom",
-
                         boundary: [
-                            { x: 3, y: 5 },
-                            { x: 15, y: 5 },
-                            { x: 15, y: 15 },
-                            { x: 3, y: 15 }
+                            { x: 5, y: 7 },
+                            { x: 19, y: 7 },
+                            { x: 19, y: 19 },
+                            { x: 5, y: 19 }
                         ],
 
                         notes: ""
@@ -564,6 +629,7 @@ const createHarness = ({
     const handlers = createGenerationHandlers({
 
         model: TestBlueprint,
+        userModel: TestUser,
 
         generate: async (input, options) => {
 
@@ -1043,9 +1109,9 @@ test(
 
         // Both requests must read the draft
         // document before attempting the lock.
-
         const synchronizedModel = {
 
+            db: connection,
             async findOne(filter) {
 
                 const snapshot =
@@ -1081,6 +1147,8 @@ test(
         const handlers = createGenerationHandlers({
 
             model: synchronizedModel,
+
+            userModel: TestUser,
 
             generate: async () => {
 
@@ -2060,8 +2128,9 @@ test(
 // TEST 19 — ARCHITECTURAL FAILURE RECOVERY
 // ==========================================
 
+
 test(
-    "19. Preserves valid MongoDB layouts when architectural processing fails",
+    "19. Preserves valid MongoDB layouts and refunds credits when architectural processing fails",
 
     async () => {
 
@@ -2080,11 +2149,14 @@ test(
 
                 model: TestBlueprint,
 
+                userModel: TestUser,
+
                 generate: async () => {
 
                     generationCalls++;
 
                     return structuredClone(result);
+
                 },
 
                 generateArchitecture: async () => {
@@ -2094,7 +2166,9 @@ test(
                     throw new Error(
                         "Mock architectural processing failure"
                     );
+
                 }
+
             });
 
         const res = createResponse();
@@ -2104,33 +2178,43 @@ test(
             createRequest(blueprint._id),
 
             res
+
         );
 
-        assert.equal(
-            res.statusCode,
-            200
-        );
+        assert.equal(res.statusCode, 422);
 
         const stored =
             await TestBlueprint.findById(
                 blueprint._id
             ).lean();
 
-        assert.equal(
-            stored.status,
-            "completed"
-        );
+        const storedUser =
+            await TestUser.findById(
+                USER_ID
+            ).lean();
 
-        assert.equal(
-            stored.errorMessage,
-            null
-        );
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.creditStatus, "refunded");
+
+        assert.equal(stored.creditsCharged, 0);
+
+        assert.equal(stored.creditReservedAt, null);
+
+        assert.equal(stored.is3DUnlocked, false);
+
+        assert.equal(storedUser.credits, 25);
+
+        assert.equal(res.body.creditsRefunded, 3);
+
+        assert.ok(stored.errorMessage);
 
         assert.deepEqual(
 
             stored.generatedLayout,
 
             result.generatedLayout
+
         );
 
         assert.deepEqual(
@@ -2138,6 +2222,7 @@ test(
             stored.validationReport,
 
             result.validationReport
+
         );
 
         assert.deepEqual(
@@ -2145,11 +2230,10 @@ test(
             stored.generationMetadata,
 
             result.metadata
+
         );
 
-        assert.ok(
-            stored.architecturalReport
-        );
+        assert.ok(stored.architecturalReport);
 
         assert.equal(
             stored.architecturalReport.isSuccessful,
@@ -2180,14 +2264,317 @@ test(
             stored.architecturalReport.errors.length > 0
         );
 
-        assert.equal(
-            generationCalls,
-            1
+        assert.equal(generationCalls, 1);
+
+        assert.equal(architecturalCalls, 1);
+
+    }
+);
+
+
+// ==========================================
+// DATABASE CREDIT INTEGRATION TESTS
+// ==========================================
+
+test(
+    "20. Deducts exactly three credits after successful generation",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            res
         );
 
-        assert.equal(
-            architecturalCalls,
-            1
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        const user =
+            await TestUser.findById(USER_ID).lean();
+
+        assert.equal(res.statusCode, 200);
+
+        assert.equal(user.credits, 22);
+
+        assert.equal(stored.status, "completed");
+
+        assert.equal(stored.creditStatus, "charged");
+
+        assert.equal(stored.creditsCharged, 3);
+
+        assert.equal(stored.creditReservedAt, null);
+
+        assert.equal(stored.is3DUnlocked, false);
+
+        assert.equal(res.body.creditsDeducted, 3);
+
+        assert.equal(harness.getGenerationCalls(), 1);
+
+    }
+);
+
+
+test(
+    "21. Rejects insufficient credits without calling AI",
+
+    async () => {
+
+        await TestUser.updateOne(
+            { _id: USER_ID },
+            { $set: { credits: 2 } }
         );
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const harness = createHarness();
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            res
+        );
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        const user =
+            await TestUser.findById(USER_ID).lean();
+
+        assert.equal(res.statusCode, 402);
+
+        assert.equal(user.credits, 2);
+
+        assert.equal(stored.status, "draft");
+
+        assert.equal(stored.creditStatus, "none");
+
+        assert.equal(stored.creditsCharged, 0);
+
+        assert.equal(stored.creditReservedAt, null);
+
+        assert.equal(harness.getGenerationCalls(), 0);
+
+    }
+);
+
+
+test(
+    "22. Restores the actual user balance after provider failure",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const harness = createHarness({
+
+            result: createFailedResult()
+
+        });
+
+        const res = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            res
+        );
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        const user =
+            await TestUser.findById(USER_ID).lean();
+
+        assert.equal(res.statusCode, 503);
+
+        assert.equal(user.credits, 25);
+
+        assert.equal(stored.status, "failed");
+
+        assert.equal(stored.creditStatus, "refunded");
+
+        assert.equal(stored.creditsCharged, 0);
+
+        assert.equal(stored.creditReservedAt, null);
+
+        assert.equal(res.body.creditsRefunded, 3);
+
+        assert.equal(harness.getGenerationCalls(), 1);
+
+    }
+);
+
+
+test(
+    "23. Never deducts credits twice for a completed blueprint",
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        const harness = createHarness();
+
+        const firstResponse = createResponse();
+
+        const secondResponse = createResponse();
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            firstResponse
+        );
+
+        await harness.generateBlueprint(
+            createRequest(blueprint._id),
+            secondResponse
+        );
+
+        const user =
+            await TestUser.findById(USER_ID).lean();
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.equal(firstResponse.statusCode, 200);
+
+        assert.equal(secondResponse.statusCode, 200);
+
+        assert.equal(firstResponse.body.creditsDeducted, 3);
+
+        assert.equal(secondResponse.body.creditsDeducted, 0);
+
+        assert.equal(
+            secondResponse.body.reusedExistingLayout,
+            true
+        );
+
+        assert.equal(user.credits, 22);
+
+        assert.equal(stored.creditsCharged, 3);
+
+        assert.equal(harness.getGenerationCalls(), 1);
+
+    }
+);
+
+
+test(
+    "24. Concurrent generation requests deduct credits only once",
+
+    { timeout: 30000 },
+
+    async () => {
+
+        const blueprint =
+            await createStoredBlueprint();
+
+        let releaseGeneration;
+
+        let signalStarted;
+
+        const generationGate = new Promise(
+            resolve => {
+                releaseGeneration = resolve;
+            }
+        );
+
+        const generationStarted = new Promise(
+            resolve => {
+                signalStarted = resolve;
+            }
+        );
+
+        const harness = createHarness({
+
+            generateImplementation: async () => {
+
+                signalStarted();
+
+                await generationGate;
+
+                return createSuccessfulResult();
+
+            }
+
+        });
+
+        const firstResponse = createResponse();
+
+        const secondResponse = createResponse();
+
+        const firstRequest =
+            harness.generateBlueprint(
+                createRequest(blueprint._id),
+                firstResponse
+            );
+
+        try {
+
+            await Promise.race([
+                generationStarted,
+                firstRequest.then(() => {
+                    throw new Error(
+                        "First request finished before generation started"
+                    );
+                })
+            ]);
+
+            await harness.generateBlueprint(
+                createRequest(blueprint._id),
+                secondResponse
+            );
+
+            assert.equal(secondResponse.statusCode, 409);
+
+            const reservedUser =
+                await TestUser.findById(USER_ID).lean();
+
+            assert.equal(reservedUser.credits, 22);
+
+        } finally {
+
+            releaseGeneration();
+
+            await firstRequest;
+
+        }
+
+        const user =
+            await TestUser.findById(USER_ID).lean();
+
+        const stored =
+            await TestBlueprint.findById(
+                blueprint._id
+            ).lean();
+
+        assert.equal(firstResponse.statusCode, 200);
+
+        assert.equal(user.credits, 22);
+
+        assert.equal(stored.status, "completed");
+
+        assert.equal(stored.creditStatus, "charged");
+
+        assert.equal(stored.creditsCharged, 3);
+
+        assert.equal(harness.getGenerationCalls(), 1);
+
     }
 );

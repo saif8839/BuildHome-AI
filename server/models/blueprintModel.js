@@ -367,6 +367,30 @@ const blueprintSchema = new mongoose.Schema({
         default: "draft"
     },
 
+    // CREDIT MANAGEMENT
+
+    creditStatus: {
+        type: String,
+        enum: ["none", "reserved", "charged", "refunded"],
+        default: "none"
+    },
+
+    creditsCharged: {
+        type: Number,
+        enum: [0, 3, 5],
+        default: 0
+    },
+
+    creditReservedAt: {
+        type: Date,
+        default: null
+    },
+
+    is3DUnlocked: {
+        type: Boolean,
+        default: false
+    },
+
     generatedLayout: {
         type: mongoose.Schema.Types.Mixed,
         default: null

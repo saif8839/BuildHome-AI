@@ -1,6 +1,14 @@
-import mongoose from "mongoose";
 
+import mongoose from "mongoose";
+import User from "../models/userModel.js";
 import Blueprint from "../models/blueprintModel.js";
+
+import {
+    reserveBlueprintCredits,
+    finalizeBlueprintCredits,
+    refundBlueprintCredits,
+    unlockBlueprint3D
+} from "../services/blueprintCreditService.js";
 
 import {
     calculateSpaceFeasibility
@@ -37,7 +45,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // 2. Extract blueprint details
 
     const {
@@ -51,7 +58,6 @@ const createBlueprint = async (req, res) => {
         jurisdiction
     } = req.body;
 
-
     // 3. Validate required fields
 
     if (!buildingType || !plot || !requirements) {
@@ -59,7 +65,6 @@ const createBlueprint = async (req, res) => {
             message: "Building type, plot details and requirements are required."
         });
     }
-
 
     // 4. Validate plot object
 
@@ -72,7 +77,6 @@ const createBlueprint = async (req, res) => {
             message: "Plot must be a valid object."
         });
     }
-
 
     // 5. Validate building type
 
@@ -94,7 +98,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // 6. Validate plot structure
 
     if (
@@ -110,7 +113,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // 7. Validate setbacks array
 
     if (
@@ -122,8 +124,7 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
-    // 8. Validate plot and calculate buildable geometry
+    // 8. Calculate buildable geometry
 
     const geometryResult = calculateBuildableArea({
         boundary: plot.boundary,
@@ -131,14 +132,12 @@ const createBlueprint = async (req, res) => {
         setbacks: setbacks ?? []
     });
 
-
     if (!geometryResult.isValid) {
         return res.status(400).json({
             message: "Invalid plot or buildable geometry.",
             errors: geometryResult.errors
         });
     }
-
 
     // 9. Validate requirements object
 
@@ -151,7 +150,6 @@ const createBlueprint = async (req, res) => {
             message: "Requirements must be a valid object."
         });
     }
-
 
     // Validate floors
 
@@ -168,7 +166,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // Validate occupancy
 
     if (
@@ -183,7 +180,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // Validate spaces array
 
     if (
@@ -196,7 +192,6 @@ const createBlueprint = async (req, res) => {
     }
 
     const totalFloors = requirements.floors ?? 1;
-
 
     // Validate individual spaces
 
@@ -217,7 +212,6 @@ const createBlueprint = async (req, res) => {
                 });
             }
 
-
             // Validate spaceType
 
             if (
@@ -230,7 +224,6 @@ const createBlueprint = async (req, res) => {
                 });
             }
 
-
             // Validate quantity
 
             if (
@@ -242,7 +235,6 @@ const createBlueprint = async (req, res) => {
                     message: `Quantity for space at index ${index} must be between 1 and 200.`
                 });
             }
-
 
             // Validate capacity
 
@@ -257,7 +249,6 @@ const createBlueprint = async (req, res) => {
                     message: `Capacity for space at index ${index} must be a positive integer.`
                 });
             }
-
 
             // Validate minimum area
 
@@ -274,7 +265,6 @@ const createBlueprint = async (req, res) => {
                 });
             }
 
-
             // Validate preferred floor
 
             if (
@@ -289,7 +279,6 @@ const createBlueprint = async (req, res) => {
                     message: `Preferred floor for space at index ${index} must be within the building's floor range.`
                 });
             }
-
 
             // Validate notes
 
@@ -307,7 +296,6 @@ const createBlueprint = async (req, res) => {
         }
     }
 
-
     // Validate special requirements
 
     if (
@@ -321,7 +309,6 @@ const createBlueprint = async (req, res) => {
             message: "Special requirements must be a string of at most 2000 characters."
         });
     }
-
 
     // 10. Validate Vastu object
 
@@ -338,7 +325,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     if (vastu) {
 
         // Validate enabled
@@ -351,7 +337,6 @@ const createBlueprint = async (req, res) => {
                 message: "Vastu enabled must be a boolean."
             });
         }
-
 
         // Validate priority
 
@@ -370,7 +355,6 @@ const createBlueprint = async (req, res) => {
             });
         }
 
-
         // Validate spacePreferences array
 
         if (
@@ -381,7 +365,6 @@ const createBlueprint = async (req, res) => {
                 message: "Vastu spacePreferences must be an array."
             });
         }
-
 
         // Validate individual Vastu preferences
 
@@ -403,8 +386,6 @@ const createBlueprint = async (req, res) => {
                 of vastu.spacePreferences.entries()
             ) {
 
-                // Validate preference object
-
                 if (
                     typeof preference !== "object" ||
                     preference === null ||
@@ -415,9 +396,6 @@ const createBlueprint = async (req, res) => {
                     });
                 }
 
-
-                // Validate spaceType
-
                 if (
                     typeof preference.spaceType !== "string" ||
                     !preference.spaceType.trim() ||
@@ -427,9 +405,6 @@ const createBlueprint = async (req, res) => {
                         message: `Vastu preference at index ${index} must have a valid spaceType of at most 100 characters.`
                     });
                 }
-
-
-                // Validate preferred direction
 
                 if (
                     !allowedDirections.includes(
@@ -443,7 +418,6 @@ const createBlueprint = async (req, res) => {
             }
         }
     }
-
 
     // 11. Validate general preferences
 
@@ -460,7 +434,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // 12. Validate title
 
     if (
@@ -476,7 +449,6 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
     // 13. Validate jurisdiction object
 
     if (
@@ -491,9 +463,6 @@ const createBlueprint = async (req, res) => {
             message: "Jurisdiction must be a valid object."
         });
     }
-
-
-    // Validate jurisdiction fields
 
     if (jurisdiction) {
 
@@ -520,7 +489,6 @@ const createBlueprint = async (req, res) => {
         }
     }
 
-
     // ======================================
     // CALCULATE PRELIMINARY SPACE FEASIBILITY
     // ======================================
@@ -536,10 +504,8 @@ const createBlueprint = async (req, res) => {
     }, {
 
         infrastructureAllowance: 0.25
+
     });
-
-
-    // Reject invalid feasibility inputs.
 
     if (!feasibilityReport.isValid) {
         return res.status(400).json({
@@ -548,16 +514,12 @@ const createBlueprint = async (req, res) => {
         });
     }
 
-
-    // Reject physically infeasible requirements.
-
     if (feasibilityReport.isFeasible === false) {
         return res.status(422).json({
             message: "Requested spaces exceed available building capacity.",
             feasibilityReport
         });
     }
-
 
     // 14. Create blueprint document
 
@@ -588,6 +550,7 @@ const createBlueprint = async (req, res) => {
 
             buildableRegions:
                 geometryResult.buildableRegions
+
         },
 
         feasibilityReport,
@@ -599,8 +562,8 @@ const createBlueprint = async (req, res) => {
         preferences: preferences?.trim(),
 
         jurisdiction
-    });
 
+    });
 
     // 15. Send response
 
@@ -608,6 +571,7 @@ const createBlueprint = async (req, res) => {
         message: "Blueprint created successfully.",
         blueprint
     });
+
 };
 
 
@@ -634,19 +598,15 @@ const generationOptions = Object.freeze({
         minimumCirculationImprovement: 2,
 
         severeCirculationPercentage: 20
+
     })
+
 });
 
 
 // ==========================================
 // SAFE ARCHITECTURAL PROCESSING
 // ==========================================
-
-// Architectural processing is independent of AI
-// generation and does not consume Gemini credits.
-//
-// Preserve the valid AI layout even if architectural
-// processing fails.
 
 const buildArchitecturalReport = async ({
     blueprint,
@@ -663,8 +623,8 @@ const buildArchitecturalReport = async ({
             generatedLayout: structuredClone(
                 generatedLayout
             )
-        });
 
+        });
 
         if (
             !report ||
@@ -673,12 +633,10 @@ const buildArchitecturalReport = async ({
             typeof report.isRenderable !== "boolean" ||
             typeof report.isReadyForBlueprint !== "boolean"
         ) {
-
             throw new Error(
                 "Invalid architectural report."
             );
         }
-
 
         return report;
 
@@ -690,7 +648,6 @@ const buildArchitecturalReport = async ({
                 errorName: error?.name ?? "Error"
             }
         );
-
 
         return {
 
@@ -717,8 +674,11 @@ const buildArchitecturalReport = async ({
             blueprint: null,
 
             summary: null
+
         };
+
     }
+
 };
 
 
@@ -726,19 +686,23 @@ const buildArchitecturalReport = async ({
 // INJECTABLE GENERATION HANDLER FACTORY
 // ==========================================
 
-// Production uses the real Mongoose model and
-// generation services.
-//
-// Tests can provide mocked dependencies without
-// accessing MongoDB or consuming Gemini credits.
-
 const createGenerationHandlers = ({
 
     model = Blueprint,
 
+    userModel = User,
+
     generate = generateValidatedBlueprint,
 
-    generateArchitecture = generateArchitecturalBlueprint
+    generateArchitecture = generateArchitecturalBlueprint,
+
+    reserveCredits = reserveBlueprintCredits,
+
+    finalizeCredits = finalizeBlueprintCredits,
+
+    refundCredits = refundBlueprintCredits,
+
+    unlock3D = unlockBlueprint3D
 
 } = {}) => {
 
@@ -753,12 +717,11 @@ const createGenerationHandlers = ({
 
         let generationResult = null;
 
+        let architecturalReport = null;
 
         try {
 
-            // ==============================
-            // 1. VERIFY AUTHENTICATION
-            // ==============================
+            // 1. Verify authentication
 
             const userId = req.user?._id;
 
@@ -768,28 +731,26 @@ const createGenerationHandlers = ({
                 });
             }
 
+            if (req.user.isActive === false) {
+                return res.status(403).json({
+                    message: "Your account is inactive."
+                });
+            }
 
-            // ==============================
-            // 2. VALIDATE BLUEPRINT ID
-            // ==============================
+            // 2. Validate blueprint ID
 
             const blueprintId = req.params.id;
 
             if (
                 typeof blueprintId !== "string" ||
-                !mongoose.isObjectIdOrHexString(
-                    blueprintId
-                )
+                !mongoose.isObjectIdOrHexString(blueprintId)
             ) {
                 return res.status(400).json({
                     message: "Invalid blueprint ID."
                 });
             }
 
-
-            // ==============================
-            // 3. VERIFY BLUEPRINT OWNERSHIP
-            // ==============================
+            // 3. Verify ownership
 
             const blueprint = await model.findOne({
                 _id: blueprintId,
@@ -802,28 +763,19 @@ const createGenerationHandlers = ({
                 });
             }
 
-
-            // ==============================
-            // 4. PREVENT UNNECESSARY
-            //    REGENERATION
-            // ==============================
+            // 4. Reuse existing completed blueprint
 
             if (blueprint.status === "completed") {
 
                 if (
                     !blueprint.generatedLayout ||
-                    blueprint.validationReport?.isValid
-                    !== true
+                    blueprint.validationReport?.isValid !== true
                 ) {
                     return res.status(409).json({
                         message:
                             "Completed blueprint contains inconsistent generation data."
                     });
                 }
-
-
-                // Reuse the saved architectural report
-                // when available.
 
                 if (blueprint.architecturalReport != null) {
 
@@ -834,18 +786,18 @@ const createGenerationHandlers = ({
 
                         reusedExistingLayout: true,
 
+                        creditsDeducted: 0,
+
                         blueprint
+
                     });
+
                 }
 
+                // Process legacy completed layouts
+                // without another AI request.
 
-                // Older completed blueprints may not
-                // have an architectural report.
-                //
-                // Process the saved layout without
-                // requesting another AI generation.
-
-                const architecturalReport =
+                const existingArchitecturalReport =
                     await buildArchitecturalReport({
 
                         blueprint: blueprint.toObject(),
@@ -854,62 +806,46 @@ const createGenerationHandlers = ({
                             blueprint.generatedLayout,
 
                         generateArchitecture
-                    });
 
+                    });
 
                 const updatedBlueprint =
                     await model.findOneAndUpdate(
-
                         {
                             _id: blueprintId,
-
                             user: userId,
-
                             status: "completed",
-
                             architecturalReport: null
                         },
-
                         {
                             $set: {
-                                architecturalReport
+                                architecturalReport:
+                                    existingArchitecturalReport
                             }
                         },
-
                         {
                             returnDocument: "after",
-
                             runValidators: true
                         }
                     );
 
-
-                // Another concurrent request may have
-                // already saved the architectural report.
-
                 const savedBlueprint =
                     updatedBlueprint ??
                     await model.findOne({
-
                         _id: blueprintId,
-
                         user: userId
                     });
-
 
                 if (
                     !savedBlueprint ||
                     savedBlueprint.status !== "completed" ||
                     savedBlueprint.architecturalReport == null
                 ) {
-
                     return res.status(409).json({
-
                         message:
                             "Blueprint status changed. Retrieve its current status before trying again."
                     });
                 }
-
 
                 return res.status(200).json({
 
@@ -918,14 +854,15 @@ const createGenerationHandlers = ({
 
                     reusedExistingLayout: true,
 
+                    creditsDeducted: 0,
+
                     blueprint: savedBlueprint
+
                 });
+
             }
 
-
-            // ==============================
-            // 5. PREVENT DUPLICATE GENERATION
-            // ==============================
+            // 5. Prevent duplicate generation
 
             if (
                 ["queued", "generating", "validating"]
@@ -937,43 +874,30 @@ const createGenerationHandlers = ({
                         "Blueprint generation is already in progress.",
 
                     status: blueprint.status
+
                 });
             }
 
-
-            // ==============================
-            // 6. VERIFY GENERATION
-            //    PREREQUISITES
-            // ==============================
+            // 6. Verify generation prerequisites
 
             if (
                 !blueprint.plot ||
-
                 !blueprint.geometry ||
-
                 !blueprint.requirements ||
-
                 !Array.isArray(
                     blueprint.geometry.buildableRegions
                 ) ||
-
-                blueprint.geometry.buildableRegions.length
-                === 0
+                blueprint.geometry.buildableRegions.length === 0
             ) {
                 return res.status(422).json({
-
                     message:
                         "Blueprint does not contain valid generation prerequisites."
                 });
             }
 
-
             if (
-                blueprint.feasibilityReport?.isValid
-                !== true ||
-
-                blueprint.feasibilityReport?.isFeasible
-                === false
+                blueprint.feasibilityReport?.isValid !== true ||
+                blueprint.feasibilityReport?.isFeasible === false
             ) {
                 return res.status(422).json({
 
@@ -982,89 +906,42 @@ const createGenerationHandlers = ({
 
                     feasibilityReport:
                         blueprint.feasibilityReport
+
                 });
             }
 
+            // 7. Reserve credits and acquire lock
 
-            // ==============================
-            // 7. ACQUIRE ATOMIC GENERATION LOCK
-            // ==============================
+            lockedBlueprint = await reserveCredits({
 
-            // Only one concurrent request can change
-            // the blueprint from draft/failed
-            // to generating.
+                blueprintId,
 
-            lockedBlueprint =
-                await model.findOneAndUpdate(
+                userId,
 
-                    {
-                        _id: blueprintId,
+                model,
 
-                        user: userId,
+                userModel
 
-                        status: {
-                            $in: ["draft", "failed"]
-                        }
-                    },
-
-                    {
-                        $set: {
-
-                            status: "generating",
-
-                            errorMessage: null,
-
-                            generatedLayout: null,
-
-                            validationReport: null,
-
-                            qualityReport: null,
-
-                            optimizationReport: null,
-
-                            architecturalReport: null,
-
-                            generationMetadata: null,
-
-                            generationAttempts: []
-                        }
-                    },
-
-                    {
-                        returnDocument: "after",
-
-                        runValidators: true
-                    }
-                );
-
+            });
 
             if (!lockedBlueprint) {
                 return res.status(409).json({
-
                     message:
-                        "Blueprint status changed. Retrieve its current status before trying again."
+                        "Unable to reserve blueprint generation credits."
                 });
             }
 
+            // 8. Execute AI generation pipeline
 
-            // ==============================
-            // 8. EXECUTE GENERATION PIPELINE
-            // ==============================
+            generationResult = await generate(
 
-            // Uses the injected generation dependency.
+                lockedBlueprint.toObject(),
 
-            generationResult =
-                await generate(
+                generationOptions
 
-                    lockedBlueprint.toObject(),
+            );
 
-                    generationOptions
-                );
-
-
-            // ==============================
-            // 9. VERIFY SELECTED BLUEPRINT
-            // ==============================
+            // 9. Verify generated layout
 
             const generationSuccessful =
 
@@ -1072,304 +949,296 @@ const createGenerationHandlers = ({
 
                 generationResult.generatedLayout != null &&
 
-                generationResult.validationReport?.isValid
-                === true;
+                generationResult.validationReport?.isValid === true;
 
+            // 10. Architectural processing
 
-            // ==============================
-            // ARCHITECTURAL BLUEPRINT
-            // PROCESSING
-            // ==============================
+            architecturalReport = generationSuccessful
 
-            // Only process the final validated layout.
-            // No additional AI requests are made.
+                ? await buildArchitecturalReport({
 
-            const architecturalReport =
-                generationSuccessful
+                    blueprint: lockedBlueprint.toObject(),
 
-                    ? await buildArchitecturalReport({
+                    generatedLayout:
+                        generationResult.generatedLayout,
 
-                        blueprint: lockedBlueprint.toObject(),
+                    generateArchitecture
 
-                        generatedLayout:
-                            generationResult.generatedLayout,
+                })
 
-                        generateArchitecture
-                    })
+                : null;
 
-                    : null;
+            const architectureReady =
 
+                generationSuccessful &&
 
-            // ==============================
-            // 10. PREPARE PERSISTENCE DATA
-            // ==============================
+                architecturalReport?.isSuccessful === true &&
 
-            // Never persist an invalid generated layout
-            // as the final selected blueprint.
-            //
-            // Architectural readiness is independent
-            // of successful AI layout generation.
+                architecturalReport?.isRenderable === true &&
+
+                architecturalReport?.isReadyForBlueprint === true;
+
+            // 11. Prepare persistence data
 
             const persistenceData = {
 
-                status: generationSuccessful
-                    ? "completed"
-                    : "failed",
-
                 generatedLayout: generationSuccessful
+
                     ? generationResult.generatedLayout
+
                     : null,
 
                 validationReport:
-                    generationResult.validationReport
-                    ?? null,
+                    generationResult.validationReport ?? null,
 
                 qualityReport:
-                    generationResult.qualityReport
-                    ?? null,
+                    generationResult.qualityReport ?? null,
 
                 optimizationReport:
-                    generationResult.optimizationReport
-                    ?? null,
+                    generationResult.optimizationReport ?? null,
 
                 architecturalReport,
 
                 generationMetadata:
-                    generationResult.metadata
-                    ?? null,
+                    generationResult.metadata ?? null,
 
                 generationAttempts:
-                    Array.isArray(
-                        generationResult.attempts
-                    )
+
+                    Array.isArray(generationResult.attempts)
+
                         ? generationResult.attempts
+
                         : [],
 
-                errorMessage: generationSuccessful
+                errorMessage: architectureReady
+
                     ? null
-                    : "Blueprint generation did not produce a valid layout."
+
+                    : generationSuccessful
+
+                        ? "Architectural blueprint requires further review."
+
+                        : "Blueprint generation did not produce a valid layout."
+
             };
 
+            // 12. Refund unsuccessful generation
 
-            // ==============================
-            // 11. SAVE GENERATION RESULT
-            // ==============================
+            if (!architectureReady) {
 
-            const updatedBlueprint =
-                await model.findOneAndUpdate(
+                const refundedBlueprint =
+                    await refundCredits({
 
-                    {
-                        _id: lockedBlueprint._id,
+                        blueprintId: lockedBlueprint._id,
 
-                        user: userId,
+                        userId,
 
-                        status: "generating"
-                    },
+                        creditReservedAt:
+                            lockedBlueprint.creditReservedAt,
 
-                    {
-                        $set: persistenceData
-                    },
+                        persistenceData,
 
-                    {
-                        returnDocument: "after",
+                        model,
 
-                        runValidators: true
-                    }
-                );
+                        userModel
 
+                    });
 
-            if (!updatedBlueprint) {
-
-                throw new Error(
-                    "Unable to persist blueprint generation result."
-                );
-            }
-
-
-            // Generation has finished and the result
-            // has been persisted successfully.
-
-            lockedBlueprint = null;
-
-
-            // ==============================
-            // 12. HANDLE GENERATION FAILURE
-            // ==============================
-
-            if (!generationSuccessful) {
+                lockedBlueprint = null;
 
                 const retryable =
-                    generationResult.failure?.retryable
-                    === true;
 
+                    !generationSuccessful &&
+
+                    generationResult.failure?.retryable === true;
 
                 let responseStatus = 502;
-
 
                 if (retryable) {
 
                     responseStatus = 503;
 
                 } else if (
-                    generationResult.validationReport
-                        ?.isValid === false
+                    generationSuccessful ||
+                    generationResult.validationReport?.isValid === false
                 ) {
 
                     responseStatus = 422;
-                }
 
+                }
 
                 return res.status(responseStatus).json({
 
                     message: retryable
 
-                        ? "AI generation is temporarily unavailable. Please try again later."
+                        ? "AI generation is temporarily unavailable. Credits refunded."
 
-                        : "Unable to generate a valid blueprint.",
+                        : generationSuccessful
 
-                    status: updatedBlueprint.status,
+                            ? "Architectural blueprint requires further review. Credits refunded."
+
+                            : "Unable to generate a valid blueprint. Credits refunded.",
+
+                    status: refundedBlueprint.status,
 
                     generationStatus:
                         generationResult.status,
 
                     retryable,
 
-                    blueprintId: updatedBlueprint._id
+                    blueprintId: refundedBlueprint._id,
+
+                    creditStatus:
+                        refundedBlueprint.creditStatus,
+
+                    creditsCharged:
+                        refundedBlueprint.creditsCharged,
+
+                    creditsRefunded: 3
+
                 });
+
             }
 
+            // 13. Finalize successful generation
 
-            // ==============================
-            // 13. RETURN SUCCESSFUL BLUEPRINT
-            // ==============================
+            const updatedBlueprint =
+                await finalizeCredits({
+
+                    blueprintId: lockedBlueprint._id,
+
+                    userId,
+
+                    creditReservedAt:
+                        lockedBlueprint.creditReservedAt,
+
+                    persistenceData,
+
+                    model
+
+                });
+
+            lockedBlueprint = null;
 
             return res.status(200).json({
 
                 message:
-                    architecturalReport?.isReadyForBlueprint
-                    === true
-
-                        ? "Architectural blueprint generated successfully."
-
-                        : "Layout generated successfully. Architectural review is required.",
+                    "Architectural blueprint generated successfully.",
 
                 reusedExistingLayout: false,
 
-                blueprint: updatedBlueprint
-            });
+                creditsDeducted:
+                    updatedBlueprint.creditsCharged,
 
+                blueprint: updatedBlueprint
+
+            });
 
         } catch (error) {
 
-            // ==============================
-            // 14. HANDLE UNEXPECTED FAILURES
-            // ==============================
+            // 14. Handle unexpected failures
 
             console.error(
                 "Blueprint generation controller failed:",
-
                 {
                     blueprintId: req.params?.id,
-
                     errorName: error.name,
-
-                    status: error.status ?? null
+                    status: error.statusCode ?? null
                 }
             );
 
-
-            // Release the generation lock when possible.
-            // Preserve available diagnostic information.
+            let creditsRefunded = 0;
 
             if (lockedBlueprint) {
 
                 try {
 
-                    await model.findOneAndUpdate(
+                    await refundCredits({
 
-                        {
-                            _id: lockedBlueprint._id,
+                        blueprintId: lockedBlueprint._id,
 
-                            user: req.user?._id,
+                        userId: req.user?._id,
 
-                            status: "generating"
+                        creditReservedAt:
+                            lockedBlueprint.creditReservedAt,
+
+                        persistenceData: {
+
+                            generatedLayout: null,
+
+                            validationReport:
+                                generationResult?.validationReport ?? null,
+
+                            qualityReport:
+                                generationResult?.qualityReport ?? null,
+
+                            optimizationReport:
+                                generationResult?.optimizationReport ?? null,
+
+                            architecturalReport,
+
+                            generationMetadata:
+                                generationResult?.metadata ?? null,
+
+                            generationAttempts:
+
+                                Array.isArray(generationResult?.attempts)
+
+                                    ? generationResult.attempts
+
+                                    : [],
+
+                            errorMessage:
+                                "An unexpected error interrupted blueprint generation."
+
                         },
 
-                        {
-                            $set: {
+                        model,
 
-                                status: "failed",
+                        userModel
 
-                                generatedLayout: null,
+                    });
 
-                                validationReport:
-                                    generationResult
-                                        ?.validationReport
-                                    ?? null,
+                    creditsRefunded = 3;
 
-                                qualityReport:
-                                    generationResult
-                                        ?.qualityReport
-                                    ?? null,
-
-                                optimizationReport:
-                                    generationResult
-                                        ?.optimizationReport
-                                    ?? null,
-
-                                architecturalReport: null,
-
-                                generationMetadata:
-                                    generationResult
-                                        ?.metadata
-                                    ?? null,
-
-                                generationAttempts:
-
-                                    Array.isArray(
-                                        generationResult
-                                            ?.attempts
-                                    )
-
-                                        ? generationResult
-                                            .attempts
-
-                                        : [],
-
-                                errorMessage:
-                                    "An unexpected error interrupted blueprint generation."
-                            }
-                        },
-
-                        {
-                            runValidators: true
-                        }
-                    );
-
-                } catch (persistenceError) {
+                } catch (refundError) {
 
                     console.error(
-
-                        "Unable to release blueprint generation lock:",
-
+                        "Unable to refund blueprint credits:",
                         {
-                            blueprintId:
-                                lockedBlueprint._id,
-
-                            errorName:
-                                persistenceError.name
+                            blueprintId: lockedBlueprint._id,
+                            errorName: refundError.name
                         }
                     );
+
                 }
+
             }
 
+            if (
+                error.statusCode === 402 ||
+                error.statusCode === 409
+            ) {
+                return res.status(error.statusCode).json({
+
+                    message: error.message,
+
+                    creditsRefunded
+
+                });
+            }
 
             return res.status(500).json({
 
                 message:
-                    "An unexpected error occurred during blueprint generation."
+                    "An unexpected error occurred during blueprint generation.",
+
+                creditsRefunded
+
             });
+
         }
+
     };
 
 
@@ -1381,102 +1250,216 @@ const createGenerationHandlers = ({
 
         try {
 
-            // ==============================
-            // 1. VERIFY AUTHENTICATION
-            // ==============================
-
             const userId = req.user?._id;
 
             if (!userId) {
-
                 return res.status(401).json({
-
                     message: "Authentication required."
                 });
             }
-
-
-            // ==============================
-            // 2. VALIDATE BLUEPRINT ID
-            // ==============================
 
             const blueprintId = req.params.id;
 
             if (
                 typeof blueprintId !== "string" ||
-
-                !mongoose.isObjectIdOrHexString(
-                    blueprintId
-                )
+                !mongoose.isObjectIdOrHexString(blueprintId)
             ) {
-
                 return res.status(400).json({
-
                     message: "Invalid blueprint ID."
                 });
             }
-
-
-            // ==============================
-            // 3. RETRIEVE OWNED BLUEPRINT
-            // ==============================
 
             const blueprint = await model.findOne({
 
                 _id: blueprintId,
 
                 user: userId
+
             });
 
-
             if (!blueprint) {
-
                 return res.status(404).json({
-
                     message: "Blueprint not found."
                 });
             }
 
-
-            // ==============================
-            // 4. RETURN SAVED BLUEPRINT
-            // ==============================
-
-            // Return saved layout, architectural geometry,
-            // readiness reports and generation metadata.
-            //
-            // No AI or architectural processing is
-            // performed during retrieval.
-
             return res.status(200).json({
 
-                message:
-                    "Blueprint retrieved successfully.",
+                message: "Blueprint retrieved successfully.",
 
                 blueprint
-            });
 
+            });
 
         } catch (error) {
 
             console.error(
-
                 "Blueprint retrieval failed:",
-
                 {
                     blueprintId: req.params?.id,
-
                     errorName: error.name
                 }
             );
 
+            return res.status(500).json({
+                message: "Unable to retrieve blueprint."
+            });
+
+        }
+
+    };
+
+
+    // ======================================
+    // UNLOCK 3D BLUEPRINT VISUALIZATION
+    // ======================================
+
+    const unlock3DVisualization = async (req, res) => {
+
+        try {
+
+            // 1. Verify authentication
+
+            const userId = req.user?._id;
+
+            if (
+                !userId ||
+                !mongoose.isObjectIdOrHexString(userId)
+            ) {
+
+                return res.status(401).json({
+                    message: "Authentication required."
+                });
+
+            }
+
+            // 2. Reject inactive accounts
+
+            if (req.user.isActive === false) {
+
+                return res.status(403).json({
+                    message: "Your account is inactive."
+                });
+
+            }
+
+            // 3. Validate blueprint identifier
+
+            const blueprintId = req.params?.id;
+
+            if (
+                typeof blueprintId !== "string" ||
+                !mongoose.isObjectIdOrHexString(blueprintId)
+            ) {
+
+                return res.status(400).json({
+                    message: "Invalid blueprint ID."
+                });
+
+            }
+
+            // 4. Execute atomic 3D unlock service
+            //
+            // The service verifies:
+            // - Blueprint ownership
+            // - Active user account
+            // - Completed generation
+            // - Architectural readiness
+            // - Finalized 2D credits
+            // - Sufficient available credits
+            // - Duplicate unlock protection
+            //
+            // Credit deduction and unlocking occur
+            // within the same MongoDB transaction.
+
+            const result = await unlock3D({
+
+                blueprintId,
+
+                userId,
+
+                model,
+
+                userModel
+
+            });
+
+            // 5. Return unlock result
+
+            return res.status(200).json({
+
+                message: result.alreadyUnlocked
+
+                    ? "3D visualization is already unlocked."
+
+                    : "3D visualization unlocked successfully.",
+
+                is3DUnlocked: result.is3DUnlocked,
+
+                alreadyUnlocked: result.alreadyUnlocked,
+
+                creditsDeducted: result.creditsDeducted,
+
+                creditsCharged: result.creditsCharged,
+
+                remainingCredits: result.remainingCredits,
+
+                blueprint: result.blueprint
+
+            });
+
+        } catch (error) {
+
+            // 6. Handle known service errors
+
+            const expectedStatusCodes = [
+                400,
+                401,
+                402,
+                403,
+                404,
+                409,
+                422
+            ];
+
+            if (
+                expectedStatusCodes.includes(
+                    error?.statusCode
+                )
+            ) {
+
+                return res.status(error.statusCode).json({
+
+                    message: error.message
+
+                });
+
+            }
+
+            // 7. Handle unexpected failures
+            //
+            // The credit service manages transaction
+            // rollback. Do not manually refund here,
+            // because that could create extra credits.
+
+            console.error(
+                "3D blueprint unlock controller failed:",
+                {
+                    blueprintId: req.params?.id,
+                    errorName: error?.name ?? "Error",
+                    status: error?.statusCode ?? null
+                }
+            );
 
             return res.status(500).json({
 
                 message:
-                    "Unable to retrieve blueprint."
+                    "Unable to unlock 3D visualization."
+
             });
+
         }
+
     };
 
 
@@ -1488,8 +1471,12 @@ const createGenerationHandlers = ({
 
         generateBlueprint,
 
-        getBlueprint
+        getBlueprint,
+
+        unlock3DVisualization
+
     };
+
 };
 
 
@@ -1497,14 +1484,13 @@ const createGenerationHandlers = ({
 // INITIALIZE PRODUCTION CONTROLLER
 // ==========================================
 
-// Without custom dependencies, the factory uses
-// the real Blueprint model and generation services.
-
 const {
 
     generateBlueprint,
 
-    getBlueprint
+    getBlueprint,
+
+    unlock3DVisualization
 
 } = createGenerationHandlers();
 
@@ -1519,7 +1505,10 @@ const blueprintController = {
 
     generateBlueprint,
 
-    getBlueprint
+    getBlueprint,
+
+    unlock3DVisualization
+
 };
 
 
@@ -1528,9 +1517,10 @@ const blueprintController = {
 export {
 
     createGenerationHandlers
+
 };
 
 
-// Default export for existing Express routes.
+// Default export for Express routes.
 
 export default blueprintController;

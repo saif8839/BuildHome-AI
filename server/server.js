@@ -20,6 +20,8 @@ import ratingRoutes from "./routes/ratingRoutes.js"
 import blueprintRoutes from "./routes/blueprintRoute.js"
 import creditRoutes from "./routes/creditRoutes.js"
 import startInventoryReservationWorker from "./jobs/inventoryReservationScheduler.js";
+import startBlueprintCreditWorker from "./jobs/blueprintCreditScheduler.js";
+
 
 const PORT = process.env.PORT || 5000
 const app = express()
@@ -71,6 +73,9 @@ app.use("/api/test" , testRoutes)
 // Inventory Cleaner
 startInventoryReservationWorker()
 
+// Blueprint Credit recovery
+// Blueprint Credit Recovery
+startBlueprintCreditWorker()
 
 app.get("/" , (req,res) =>
 {

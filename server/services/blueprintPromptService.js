@@ -1,3 +1,7 @@
+﻿import {
+    buildArchitecturalPlanningPrompt
+} from "./architecturalPromptService.js";
+
   import {
       LAYOUT_SCHEMA_VERSION
   } from "../schemas/generatedLayoutSchema.js";
@@ -986,7 +990,10 @@
 
       return {
 
-          systemPrompt: SYSTEM_PROMPT.trim(),
+          systemPrompt: [
+              SYSTEM_PROMPT.trim(),
+              buildArchitecturalPlanningPrompt(blueprintData)
+          ].join("\n\n"),
 
           userPrompt: userPrompt.trim()
       };

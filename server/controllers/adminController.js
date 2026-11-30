@@ -1,15 +1,16 @@
 import capitalizeWords from "../features/capitalizeWords.js"
 import Category from "../models/categoryModel.js"
+import Credit from "../models/creditModel.js"
 import Product from "../models/productModel.js"
 import User from "../models/userModel.js"
 import Vendor from "../models/vendorModel.js"
+import mongoose from "mongoose";
 
-const getAllUsers = async (req ,res)=>
-{
+
+const getAllUsers = async (req, res) => {
     const allUsers = await User.find()
-    
-    if(!allUsers)
-    {
+
+    if (!allUsers) {
         res.status(409)
         throw new Error("No Users Found...")
     }
@@ -18,17 +19,11 @@ const getAllUsers = async (req ,res)=>
 }
 
 
-const updateUser = async(req , res) =>
-{
-    res.send("update User")
-}
 
-const getAllVendors = async (req , res ) =>
-{ 
+const getAllVendors = async (req, res) => {
     const vendors = await Vendor.find()
 
-    if(!vendors)
-    {
+    if (!vendors) {
         res.status(409)
         throw new Error("No Vendors Found!!!")
     }
@@ -38,47 +33,41 @@ const getAllVendors = async (req , res ) =>
 
 }
 
-const updateVendor = async (req, res) =>
-{
+const updateVendor = async (req, res) => {
     const vendorId = req.params.vid
 
-      const {status} = req.body
+    const { status } = req.body
 
-    if(!status)
-    {
+    if (!status) {
         res.status(409)
         throw new Error("Please Send Status to Update!!!")
     }
 
-    const allowedStatuses = ["active" , "suspended" , "pending" , "rejected"]
+    const allowedStatuses = ["active", "suspended", "pending", "rejected"]
 
-    if(!allowedStatuses.includes(status))
-    {
+    if (!allowedStatuses.includes(status)) {
         res.status(400)
         throw new Error("Invalid Vendor Status!!!")
     }
 
-        const vendor = await Vendor.findById(vendorId)
+    const vendor = await Vendor.findById(vendorId)
 
-    if(!vendor)
-    {
+    if (!vendor) {
         res.status(404)
         throw new Error("No such Vendor Exist!!!")
     }
 
-  
-    const updatedVendor = await Vendor.findByIdAndUpdate(vendor._id , {status : status} , {new : true , runValidators : true })
 
-    if(!updatedVendor)
-    {
+    const updatedVendor = await Vendor.findByIdAndUpdate(vendor._id, { status: status }, { new: true, runValidators: true })
+
+    if (!updatedVendor) {
         res.status(404)
         throw new Error("Couldn't update Vendor Status!!!")
     }
-    
+
     let user = await User.findById(vendor.user)
 
-    if(!user)
-    {
+    if (!user) {
         res.status(404)
         throw new Error("Invalid User Id")
     }
@@ -88,52 +77,48 @@ const updateVendor = async (req, res) =>
     //     await User.findByIdAndUpdate(vendor.user , {role : "vendor" } , {new : true})
     // }
 
-    if (status==="active" && updatedVendor.status==="active" && user.role!=="admin") {
-           user.role = "vendor";
-           await user.save();
-  }
+    if (status === "active" && updatedVendor.status === "active" && user.role !== "admin") {
+        user.role = "vendor";
+        await user.save();
+    }
 
     res.status(201).json(
         {
-            message : "Vendor Status Updated Successfully!!!",
-            vendor : updatedVendor
+            message: "Vendor Status Updated Successfully!!!",
+            vendor: updatedVendor
         }
     )
 
 }
 
-const addProductCategory = async (req,res) =>
-{
+const addProductCategory = async (req, res) => {
 
-    const {name} = req.body
+    const { name } = req.body
 
-    if(!name)
-    {
+    if (!name) {
         res.status(409)
         throw new Error("please Provide The Category Name!")
     }
-     
+
     const newWord = capitalizeWords(name)
 
-    const existingCategory = await Category.findOne({name : newWord})
+    const existingCategory = await Category.findOne({ name: newWord })
 
-    if(existingCategory)
-    {
+    if (existingCategory) {
         res.status(409)
         throw new Error("Same Category Exist , Can't Allow Duplicates...")
     }
 
     const newCategory = await Category.create(
         {
-            name : newWord
+            name: newWord
         }
     )
 
 
-    if(!newCategory)
-    {
+    if (!newCategory) {
         res.status(409)
-        throw new Error("Category Not Created!!!")        
+        throw new Error("Category Not Created!!!")
     }
 
     res.status(200).json(newCategory)
@@ -141,14 +126,12 @@ const addProductCategory = async (req,res) =>
 }
 
 
-const getProductCategory = async (req,res)=>
-{
+const getProductCategory = async (req, res) => {
     const allCategory = await Category.find()
 
 
 
-    if(allCategory.length === 0)
-    {
+    if (allCategory.length === 0) {
         res.status(409)
         throw new Error("No Catgeory Found")
     }
@@ -156,45 +139,40 @@ const getProductCategory = async (req,res)=>
     res.status(200).json(allCategory)
 }
 
-const removeProductCategory = async (req ,res)=>
-    {
-        
-    
-        const {did} = req.params
-        
-        
-    const productUsingCategory = await Product.countDocuments({category : did})
+const removeProductCategory = async (req, res) => {
 
-    if(productUsingCategory.length > 0)
-    {
+
+    const { did } = req.params
+
+
+    const productUsingCategory = await Product.countDocuments({ category: did })
+
+    if (productUsingCategory > 0) {
         res.status(409)
         throw new Error("Cannot delete category because products are assigned to it")
     }
-    
-    const checkCategory  = await Category.findByIdAndDelete(did)
 
-    if(!checkCategory)
-    {
+    const checkCategory = await Category.findByIdAndDelete(did)
+
+    if (!checkCategory) {
         res.status(404)
         throw new Error("No Such Category Found!!!")
     }
 
     res.status(200).json({
-        message : "Category Deleted",
-        id : checkCategory._id,
-        name : checkCategory.name
+        message: "Category Deleted",
+        id: checkCategory._id,
+        name: checkCategory.name
     })
 }
 
-const getAllProducts = async (req , res) =>
-{
+const getAllProducts = async (req, res) => {
 
     const products = await Product.find({
-        isActive : { $eq : true}
+        isActive: { $eq: true }
     })
 
-    if(!products || products.length === 0)
-    {
+    if (!products || products.length === 0) {
         res.status(404)
         throw new Error("No Such Active Products Found!!!")
     }
@@ -203,19 +181,268 @@ const getAllProducts = async (req , res) =>
 
 }
 
-const getAllOrders = async (req ,res) =>
-{
+
+const getAllCreditRequests = async (req, res) => {
+
+    const { status } = req.query;
+
+    const filter = {};
+
+    if (status !== undefined) {
+
+        const allowedStatuses = [
+            "pending",
+            "approved",
+            "rejected"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid request status"
+            });
+        }
+
+        filter.status = status;
+    }
+
+    const requests = await Credit.find(filter)
+        .populate("user", "name email phone credits")
+        .sort({
+            createdAt: -1
+        });
+
+    return res.status(200).json({
+        totalRequests: requests.length,
+        requests
+    });
+
+
+
+}
+
+
+
+// ADMIN - APPROVE CREDIT REQUEST
+
+const approveRequest = async (req, res) => {
+
+    if (
+        req.user?.role !== "admin" ||
+        req.user.isActive === false
+    ) {
+        return res.status(403).json({
+            message: "Admin access required"
+        });
+    }
+
+    const { id } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            message: "Invalid credit request ID"
+        });
+    }
+
+    const session = await mongoose.startSession();
+
+    let approvedRequest;
+    let updatedUser;
+
+    try {
+
+        await session.withTransaction(async () => {
+
+            const creditRequest = await Credit.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: "pending"
+                },
+                {
+                    $set: {
+                        status: "approved"
+                    }
+                },
+                {
+                    returnDocument: "after",
+                    session
+                }
+            );
+
+            if (!creditRequest) {
+                const existingRequest = await Credit.findById(id)
+                    .session(session);
+
+                const error = new Error(
+                    existingRequest
+                        ? "Credit request has already been reviewed"
+                        : "Credit request not found"
+                );
+
+                error.statusCode = existingRequest ? 409 : 404;
+
+                throw error;
+            }
+
+            if (![5, 10, 20, 50].includes(creditRequest.credits)) {
+                const error = new Error("Invalid stored credit package");
+                error.statusCode = 409;
+                throw error;
+            }
+
+            updatedUser = await User.findOneAndUpdate(
+                {
+                    _id: creditRequest.user,
+                    isActive: true,
+                    credits: {
+                        $gte: 0,
+                        $lte: Number.MAX_SAFE_INTEGER -
+                            creditRequest.credits
+                    }
+                },
+                {
+                    $inc: {
+                        credits: creditRequest.credits
+                    }
+                },
+                {
+                    returnDocument: "after",
+                    session
+                }
+            ).select("name email credits");
+
+            if (
+                !updatedUser ||
+                !Number.isSafeInteger(updatedUser.credits)
+            ) {
+                const error = new Error(
+                    "Unable to update user credit balance"
+                );
+
+                error.statusCode = 409;
+
+                throw error;
+            }
+
+            approvedRequest = creditRequest;
+
+        });
+
+        return res.status(200).json({
+            message: "Credit request approved successfully",
+            creditsAdded: approvedRequest.credits,
+            creditBalance: updatedUser.credits,
+            creditRequest: approvedRequest
+        });
+
+    } catch (error) {
+
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({
+                message: error.message
+            });
+        }
+
+        throw error;
+
+    } finally {
+
+        await session.endSession();
+
+    }
+
+};
+
+
+// ADMIN - REJECT CREDIT REQUEST
+
+const rejectRequest = async (req, res) => {
+
+    if (
+        req.user?.role !== "admin" ||
+        req.user.isActive === false
+    ) {
+        return res.status(403).json({
+            message: "Admin access required"
+        });
+    }
+
+    const { id } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            message: "Invalid credit request ID"
+        });
+    }
+
+    const creditRequest = await Credit.findOneAndUpdate(
+        {
+            _id: id,
+            status: "pending"
+        },
+        {
+            $set: {
+                status: "rejected"
+            }
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+        }
+    );
+
+    if (!creditRequest) {
+
+        const existingRequest = await Credit.findById(id);
+
+        if (!existingRequest) {
+            return res.status(404).json({
+                message: "Credit request not found"
+            });
+        }
+
+        return res.status(409).json({
+            message: "Credit request has already been reviewed"
+        });
+    }
+
+    return res.status(200).json({
+        message: "Credit request rejected successfully",
+        creditRequest
+    });
+
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const updateUser = async (req, res) => {
+    res.send("update User")
+}
+
+
+const getAllOrders = async (req, res) => {
     res.send("get Order")
 }
 
-const getAllRatings = async (req,res) =>
-{
+const getAllRatings = async (req, res) => {
     res.send("get Ratings")
 }
 
 
 
-const adminController = {removeProductCategory , getProductCategory , addProductCategory ,getAllOrders ,getAllProducts , getAllRatings , getAllUsers ,getAllVendors , updateUser , updateVendor }
+const adminController = { removeProductCategory, getProductCategory, addProductCategory, getAllOrders, getAllProducts, getAllRatings, getAllUsers, getAllVendors, updateUser, updateVendor , getAllCreditRequests , approveRequest , rejectRequest}
 
 export default adminController
 

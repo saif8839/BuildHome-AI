@@ -31,5 +31,11 @@ router.get("/refunds/pending" , protect.forAdmin , refundController.getPendingRe
 
 router.get("/refunds/history" , protect.forAdmin , refundController.getRefundHistory)
 
+router.get("/credits/requests" , protect.forAdmin , adminController.getAllCreditRequests)
+
+router.patch("/credits/:id/approve" , protect.forAdmin , adminController.approveRequest)
+
+router.patch("/credits/:id/reject" , protect.forAdmin , adminController.rejectRequest)
+
 
 export default router

@@ -1,11 +1,44 @@
-
 import mongoose from "mongoose";
 import Blueprint from "../models/blueprintModel.js";
 import User from "../models/userModel.js";
 
+
 const BLUEPRINT_CREDIT_COST = 3;
+
 const VISUALIZATION_CREDIT_COST = 2;
+
 const CREDIT_RESERVATION_TIMEOUT_MS = 30 * 60 * 1000;
+
+
+// ==========================================
+// VALID GENERATED LAYOUT CHECK
+// ==========================================
+
+const hasValidGeneratedLayout = (blueprint) => {
+
+    const layout = blueprint?.generatedLayout;
+
+    return (
+
+        blueprint?.validationReport?.isValid === true &&
+
+        layout != null &&
+
+        Array.isArray(layout.floors) &&
+
+        layout.floors.length > 0 &&
+
+        layout.floors.every(floor =>
+
+            Array.isArray(floor?.spaces) &&
+
+            floor.spaces.length > 0
+
+        )
+
+    );
+
+};
 
 
 // ==========================================
@@ -143,13 +176,11 @@ const finalizeBlueprintCredits = async ({
     model = Blueprint
 }) => {
 
-    if (
-        persistenceData?.generatedLayout == null ||
-        persistenceData?.validationReport?.isValid !== true ||
-        persistenceData?.architecturalReport?.isSuccessful !== true ||
-        persistenceData?.architecturalReport?.isRenderable !== true ||
-        persistenceData?.architecturalReport?.isReadyForBlueprint !== true
-    ) {
+    // Architectural readiness is advisory.
+    // A valid generated layout is sufficient
+    // for successful generation credit finalization.
+
+    if (!hasValidGeneratedLayout(persistenceData)) {
 
         const error = new Error(
             "Blueprint is not ready for credit finalization."
@@ -564,22 +595,14 @@ const unlockBlueprint3D = async ({
             }
 
 
-            // Verify that architectural geometry is ready.
+            // Both conceptual and architectural layouts
+            // are eligible for paid 3D visualization.
+            // Architectural warnings do not prevent access.
 
-            const report = blueprint.architecturalReport;
-
-            if (
-                blueprint.generatedLayout == null ||
-                blueprint.validationReport?.isValid !== true ||
-                report?.isSuccessful !== true ||
-                report?.isRenderable !== true ||
-                report?.isReadyForBlueprint !== true ||
-                !Array.isArray(report?.blueprint?.floors) ||
-                report.blueprint.floors.length === 0
-            ) {
+            if (!hasValidGeneratedLayout(blueprint)) {
 
                 throw createError(
-                    "Architectural blueprint is not ready for 3D visualization.",
+                    "Blueprint does not contain a valid layout for 3D visualization.",
                     422
                 );
 
@@ -683,13 +706,11 @@ const unlockBlueprint3D = async ({
 
                     "validationReport.isValid": true,
 
-                    "architecturalReport.isSuccessful": true,
+                    "generatedLayout.floors.0": {
+                        $exists: true
+                    },
 
-                    "architecturalReport.isRenderable": true,
-
-                    "architecturalReport.isReadyForBlueprint": true,
-
-                    "architecturalReport.blueprint.floors.0": {
+                    "generatedLayout.floors.0.spaces.0": {
                         $exists: true
                     }
 

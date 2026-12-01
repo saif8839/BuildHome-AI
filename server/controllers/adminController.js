@@ -5,6 +5,8 @@ import Product from "../models/productModel.js"
 import User from "../models/userModel.js"
 import Vendor from "../models/vendorModel.js"
 import mongoose from "mongoose";
+import Order from "../models/orderModel.js"
+import Rating from "../models/ratingModel.js"
 
 
 const getAllUsers = async (req, res) => {
@@ -413,36 +415,137 @@ const rejectRequest = async (req, res) => {
 };
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const updateUser = async (req, res) => {
-    res.send("update User")
+
+    // Verify administrator access
+    if (
+        req.user?.role !== "admin" ||
+        req.user.isActive !== true
+    ) {
+        return res.status(403).json({
+            message: "Admin access required"
+        });
+    }
+
+    const { uid } = req.params;
+
+    // Validate target user ID
+    if (!mongoose.isObjectIdOrHexString(uid)) {
+        return res.status(400).json({
+            message: "Invalid user ID"
+        });
+    }
+
+    // Validate request body
+    if (
+        !req.body ||
+        typeof req.body !== "object" ||
+        Array.isArray(req.body)
+    ) {
+        return res.status(400).json({
+            message: "Invalid request body"
+        });
+    }
+
+    const fields = Object.keys(req.body);
+
+    // Only allow suspension and reactivation
+    if (
+        fields.length !== 1 ||
+        fields[0] !== "isActive"
+    ) {
+        return res.status(400).json({
+            message: "Only isActive can be updated"
+        });
+    }
+
+    const { isActive } = req.body;
+
+    if (typeof isActive !== "boolean") {
+        return res.status(400).json({
+            message: "isActive must be a boolean"
+        });
+    }
+
+    // Update normal user or vendor accounts only
+    const updatedUser = await User.findOneAndUpdate(
+        {
+            _id: uid,
+            role: {
+                $in: ["user", "vendor"]
+            }
+        },
+        {
+            $set: {
+                isActive
+            }
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+        }
+    ).select(
+        "_id name email phone role isActive credits avatar createdAt updatedAt"
+    );
+
+    if (!updatedUser) {
+
+        const existingUser = await User.findById(uid)
+            .select("_id role");
+
+        if (!existingUser) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(403).json({
+            message: "This account cannot be modified"
+        });
+    }
+
+    return res.status(200).json({
+        message: isActive
+            ? "User account activated successfully"
+            : "User account suspended successfully",
+        user: updatedUser
+    });
+
 }
 
 
 const getAllOrders = async (req, res) => {
-    res.send("get Order")
+
+    const orders = await Order.find()
+        .populate("user", "name email phone")
+        .populate("vendor", "businessName email phone")
+        .sort({ createdAt: -1, _id: -1 })
+        .lean()
+
+    return res.status(200).json({
+        totalOrders: orders.length,
+        orders
+    })
 }
 
 const getAllRatings = async (req, res) => {
-    res.send("get Ratings")
+
+    const ratings = await Rating.find()
+        .populate("user", "name email avatar")
+        .populate("product", "productName brand image ratingAverage ratingCount isActive")
+        .populate("order", "orderNumber orderStatus paymentStatus")
+        .sort({ createdAt: -1, _id: -1 })
+        .lean()
+
+    return res.status(200).json({
+        totalRatings: ratings.length,
+        ratings
+    })
 }
 
 
 
-const adminController = { removeProductCategory, getProductCategory, addProductCategory, getAllOrders, getAllProducts, getAllRatings, getAllUsers, getAllVendors, updateUser, updateVendor , getAllCreditRequests , approveRequest , rejectRequest}
+const adminController = { removeProductCategory, getProductCategory, addProductCategory, getAllOrders, getAllProducts, getAllRatings, getAllUsers, getAllVendors, updateUser, updateVendor, getAllCreditRequests, approveRequest, rejectRequest }
 
 export default adminController
 

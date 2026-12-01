@@ -1381,83 +1381,220 @@ test(
 // ==========================================
 
 test(
-    "21. Rejects 3D unlocking when architecture is not ready",
+    "21. Allows 3D unlocking for valid layouts requiring architectural review",
 
-    async () => {
+    async (t) => {
 
-        const user = await createUser();
+        // ======================================
+        // 21A. ARCHITECTURE REQUIRES REVIEW
+        // ======================================
 
-        const blueprint =
-            await createCompleted3DBlueprint(user._id);
+        await t.test(
+            "Unlocks imperfect architecture and charges exactly two credits",
 
-        await TestBlueprint.updateOne(
+            async () => {
 
-            { _id: blueprint._id },
+                const user = await createUser();
 
-            {
-                $set: {
-                    "architecturalReport.isReadyForBlueprint": false
-                }
+                const blueprint =
+                    await createCompleted3DBlueprint(user._id);
+
+                await TestBlueprint.updateOne(
+
+                    { _id: blueprint._id },
+
+                    {
+                        $set: {
+                            "architecturalReport.isReadyForBlueprint": false
+                        }
+                    }
+
+                );
+
+                assert.equal(await getBalance(user._id), 22);
+
+                const result = await unlock(blueprint);
+
+                assert.equal(result.is3DUnlocked, true);
+
+                assert.equal(result.alreadyUnlocked, false);
+
+                assert.equal(result.creditsDeducted, 2);
+
+                assert.equal(result.creditsCharged, 5);
+
+                assert.equal(result.remainingCredits, 20);
+
+                const stored =
+                    await getBlueprint(blueprint._id);
+
+                assert.equal(stored.status, "completed");
+
+                assert.equal(stored.creditStatus, "charged");
+
+                assert.equal(stored.is3DUnlocked, true);
+
+                assert.equal(stored.creditsCharged, 5);
+
+                assert.equal(
+                    stored.validationReport.isValid,
+                    true
+                );
+
+                assert.equal(
+                    stored.architecturalReport.isReadyForBlueprint,
+                    false
+                );
+
+                assert.equal(await getBalance(user._id), 20);
+
+                // Repeated unlock must be free.
+
+                const repeated = await unlock(blueprint);
+
+                assert.equal(repeated.is3DUnlocked, true);
+
+                assert.equal(repeated.alreadyUnlocked, true);
+
+                assert.equal(repeated.creditsDeducted, 0);
+
+                assert.equal(repeated.creditsCharged, 5);
+
+                assert.equal(await getBalance(user._id), 20);
+
             }
-
         );
 
-        await assert.rejects(
 
-            () => unlock(blueprint),
+        // ======================================
+        // 21B. CONCEPTUAL 3D WITHOUT ARCHITECTURE
+        // ======================================
 
-            error => error.statusCode === 422
+        await t.test(
+            "Unlocks conceptual 3D without architectural geometry",
 
-        );
+            async () => {
 
-        const stored = await getBlueprint(blueprint._id);
+                const user = await createUser();
 
-        assert.equal(stored.is3DUnlocked, false);
+                const blueprint =
+                    await createCompleted3DBlueprint(user._id);
 
-        assert.equal(stored.creditsCharged, 3);
+                await TestBlueprint.updateOne(
 
-        assert.equal(await getBalance(user._id), 22);
+                    { _id: blueprint._id },
 
-        // Readiness flags alone must not be sufficient
-        // when architectural floor geometry is missing.
+                    {
+                        $set: {
+                            "architecturalReport.isReadyForBlueprint": false,
+                            "architecturalReport.isRenderable": false
+                        },
 
-        await TestBlueprint.updateOne(
+                        $unset: {
+                            "architecturalReport.blueprint": ""
+                        }
+                    }
 
-            { _id: blueprint._id },
+                );
 
-            {
-                $set: {
-                    "architecturalReport.isReadyForBlueprint": true
-                },
+                const result = await unlock(blueprint);
 
-                $unset: {
-                    "architecturalReport.blueprint": ""
-                }
+                assert.equal(result.is3DUnlocked, true);
+
+                assert.equal(result.alreadyUnlocked, false);
+
+                assert.equal(result.creditsDeducted, 2);
+
+                assert.equal(result.creditsCharged, 5);
+
+                assert.equal(result.remainingCredits, 20);
+
+                const stored =
+                    await getBlueprint(blueprint._id);
+
+                assert.equal(stored.is3DUnlocked, true);
+
+                assert.equal(stored.creditsCharged, 5);
+
+                assert.equal(
+                    stored.validationReport.isValid,
+                    true
+                );
+
+                assert.ok(
+                    stored.generatedLayout.floors.length > 0
+                );
+
+                assert.equal(
+                    stored.architecturalReport.isRenderable,
+                    false
+                );
+
+                assert.equal(
+                    stored.architecturalReport.isReadyForBlueprint,
+                    false
+                );
+
+                assert.equal(
+                    stored.architecturalReport.blueprint,
+                    undefined
+                );
+
+                assert.equal(await getBalance(user._id), 20);
+
             }
-
         );
 
-        await assert.rejects(
 
-            () => unlock(blueprint),
+        // ======================================
+        // 21C. INVALID GENERATED GEOMETRY
+        // ======================================
 
-            error => error.statusCode === 422
+        await t.test(
+            "Rejects 3D unlocking without valid generated geometry",
 
-        );
+            async () => {
 
-        assert.equal(await getBalance(user._id), 22);
+                const user = await createUser();
 
-        const afterMissingGeometry =
-            await getBlueprint(blueprint._id);
+                const blueprint =
+                    await createCompleted3DBlueprint(user._id);
 
-        assert.equal(
-            afterMissingGeometry.is3DUnlocked,
-            false
-        );
+                // Even a ready architectural report must not
+                // bypass generated layout validation.
 
-        assert.equal(
-            afterMissingGeometry.creditsCharged,
-            3
+                await TestBlueprint.updateOne(
+
+                    { _id: blueprint._id },
+
+                    {
+                        $set: {
+                            "architecturalReport.isReadyForBlueprint": true,
+
+                            "generatedLayout.floors": []
+                        }
+                    }
+
+                );
+
+                await assert.rejects(
+
+                    () => unlock(blueprint),
+
+                    error => error.statusCode === 422
+
+                );
+
+                const stored =
+                    await getBlueprint(blueprint._id);
+
+                assert.equal(stored.is3DUnlocked, false);
+
+                assert.equal(stored.creditsCharged, 3);
+
+                assert.equal(await getBalance(user._id), 22);
+
+            }
         );
 
     }

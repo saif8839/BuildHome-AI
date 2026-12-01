@@ -1,4 +1,3 @@
-
 import {
     generateArchitecturalBlueprint
 } from "./architecturalBlueprintService.js";
@@ -6,6 +5,18 @@ import {
 import {
     recoverArchitecturalLayout
 } from "./architecturalRecoveryService.js";
+
+import {
+    correctWallBoundaryLayout
+} from "./wallBoundaryRecoveryService.js";
+
+import {
+    validateGeneratedLayout
+} from "./layoutValidationService.js";
+
+import {
+    analyzeLayoutQuality
+} from "./layoutQualityService.js";
 
 import {
     generateVastuReport
@@ -76,6 +87,62 @@ const isValidArchitecturalReport = report =>
 
 
 // ==========================================
+// RECOVERY FAILURE DETECTION
+// ==========================================
+
+const hasWallBoundaryFailure = report =>
+
+    report?.status === "wall_geometry_not_ready" &&
+
+    Array.isArray(report.warnings) &&
+
+    report.warnings.some(warning =>
+
+        warning?.code ===
+            "WALL_OUTSIDE_BUILDABLE_REGION" ||
+
+        warning?.code ===
+            "FINALIZED_WALL_OUTSIDE_BUILDABLE_REGION"
+
+    );
+
+
+const hasUsableAreaFailure = report =>
+
+    report?.status === "wall_geometry_not_ready" &&
+
+    Array.isArray(report.warnings) &&
+
+    report.warnings.some(warning =>
+
+        warning?.code ===
+            "INSUFFICIENT_USABLE_ROOM_AREA"
+
+    );
+
+
+// ==========================================
+// RECOVERY RESULT VALIDATION
+// ==========================================
+
+const isAcceptedRecovery = recovery =>
+
+    recovery?.isSuccessful === true &&
+
+    recovery?.recovered === true &&
+
+    recovery.generatedLayout != null &&
+
+    recovery.validationReport?.isValid === true &&
+
+    recovery.qualityReport?.isSuccessful === true &&
+
+    isArchitectureReady(
+        recovery.architecturalReport
+    );
+
+
+// ==========================================
 // MAIN ARCHITECTURAL PROCESSING SERVICE
 // ==========================================
 
@@ -94,6 +161,9 @@ const processArchitecturalLayout = async ({
 
     recoverArchitecture =
         recoverArchitecturalLayout,
+
+    recoverBoundary =
+        correctWallBoundaryLayout,
 
     analyzeVastu =
         generateVastuReport
@@ -144,6 +214,44 @@ const processArchitecturalLayout = async ({
 
     });
 
+
+    // ======================================
+    // ACCEPT A FULLY VALID RECOVERY
+    // ======================================
+
+    const acceptRecovery = recovery => {
+
+        const correction =
+
+            recovery.correction != null
+
+                ? structuredClone(
+                    recovery.correction
+                )
+
+                : null;
+
+        finalLayout =
+            recovery.generatedLayout;
+
+        finalValidationReport =
+            recovery.validationReport;
+
+        finalQualityReport =
+            recovery.qualityReport;
+
+        architecturalReport =
+            recovery.architecturalReport;
+
+        recoveryReport.recovered = true;
+
+        recoveryReport.status = "recovered";
+
+        recoveryReport.correction = correction;
+
+    };
+
+
     // ======================================
     // 1. VERIFY INPUT
     // ======================================
@@ -163,6 +271,7 @@ const processArchitecturalLayout = async ({
         return finish("invalid_input");
 
     }
+
 
     // ======================================
     // 2. GENERATE ORIGINAL ARCHITECTURE
@@ -211,27 +320,10 @@ const processArchitecturalLayout = async ({
 
     }
 
+
     // ======================================
-    // 3. ATTEMPT BOUNDED LOCAL RECOVERY
+    // 3. ATTEMPT WALL BOUNDARY RECOVERY
     // ======================================
-
-    const hasUsableAreaFailure =
-
-        architecturalReport.status ===
-            "wall_geometry_not_ready" &&
-
-        Array.isArray(
-            architecturalReport.warnings
-        ) &&
-
-        architecturalReport.warnings.some(
-
-            warning =>
-
-                warning?.code ===
-                "INSUFFICIENT_USABLE_ROOM_AREA"
-
-        );
 
     if (
 
@@ -239,7 +331,442 @@ const processArchitecturalLayout = async ({
             architecturalReport
         ) &&
 
-        hasUsableAreaFailure
+        hasWallBoundaryFailure(
+            architecturalReport
+        )
+
+    ) {
+
+        recoveryReport.attempted = true;
+
+        const boundaryAttempt = {
+
+            type: "wall_boundary_clearance",
+
+            status: "started",
+
+            correction: null
+
+        };
+
+        recoveryReport.attempts.push(
+            boundaryAttempt
+        );
+
+        try {
+
+            const boundaryRecovery =
+                await recoverBoundary({
+
+                    blueprint:
+                        structuredClone(blueprint),
+
+                    generatedLayout:
+                        structuredClone(finalLayout)
+
+                });
+
+            boundaryAttempt.status =
+
+                boundaryRecovery?.status ??
+                "invalid_boundary_recovery_result";
+
+            recoveryReport.status =
+                boundaryAttempt.status;
+
+            if (
+
+                boundaryRecovery?.isSuccessful === true &&
+
+                boundaryRecovery?.corrected === true &&
+
+                boundaryRecovery.generatedLayout != null
+
+            ) {
+
+                boundaryAttempt.correction =
+
+                    boundaryRecovery.correction != null
+
+                        ? structuredClone(
+                            boundaryRecovery.correction
+                        )
+
+                        : null;
+
+                const candidateLayout =
+                    boundaryRecovery.generatedLayout;
+
+                const candidateValidation =
+                    validateGeneratedLayout({
+
+                        blueprint:
+                            structuredClone(blueprint),
+
+                        generatedLayout:
+                            structuredClone(candidateLayout)
+
+                    });
+
+                if (
+                    candidateValidation?.isValid !== true
+                ) {
+
+                    boundaryAttempt.status =
+                        "layout_validation_failed";
+
+                    boundaryAttempt.errors =
+                        candidateValidation?.errors ?? [];
+
+                    recoveryReport.status =
+                        boundaryAttempt.status;
+
+                } else {
+
+                    const candidateQuality =
+                        analyzeLayoutQuality({
+
+                            blueprint:
+                                structuredClone(blueprint),
+
+                            generatedLayout:
+                                structuredClone(candidateLayout),
+
+                            validationReport:
+                                structuredClone(
+                                    candidateValidation
+                                )
+
+                        });
+
+                    if (
+
+                        candidateQuality?.isSuccessful !== true ||
+
+                        !Number.isFinite(
+                            candidateQuality.qualityScore
+                        )
+
+                    ) {
+
+                        boundaryAttempt.status =
+                            "quality_analysis_failed";
+
+                        recoveryReport.status =
+                            boundaryAttempt.status;
+
+                    } else {
+
+                        const candidateArchitecture =
+                            await generateArchitecture({
+
+                                blueprint:
+                                    structuredClone(blueprint),
+
+                                generatedLayout:
+                                    structuredClone(
+                                        candidateLayout
+                                    )
+
+                            });
+
+                        if (
+
+                            !isValidArchitecturalReport(
+                                candidateArchitecture
+                            )
+
+                        ) {
+
+                            throw new Error(
+                                "Invalid boundary recovery architectural report."
+                            );
+
+                        }
+
+                        let candidateRecovery = {
+
+                            isSuccessful:
+                                isArchitectureReady(
+                                    candidateArchitecture
+                                ),
+
+                            recovered:
+                                isArchitectureReady(
+                                    candidateArchitecture
+                                ),
+
+                            generatedLayout:
+                                candidateLayout,
+
+                            validationReport:
+                                candidateValidation,
+
+                            qualityReport:
+                                candidateQuality,
+
+                            architecturalReport:
+                                candidateArchitecture,
+
+                            correction:
+                                boundaryRecovery.correction
+
+                        };
+
+
+                        // ==========================
+                        // REUSE EXISTING AREA RECOVERY
+                        // ==========================
+
+                        if (
+
+                            !isArchitectureReady(
+                                candidateArchitecture
+                            ) &&
+
+                            !hasWallBoundaryFailure(
+                                candidateArchitecture
+                            ) &&
+
+                            hasUsableAreaFailure(
+                                candidateArchitecture
+                            )
+
+                        ) {
+
+                            const areaRecovery =
+                                await recoverArchitecture({
+
+                                    blueprint:
+                                        structuredClone(
+                                            blueprint
+                                        ),
+
+                                    generatedLayout:
+                                        structuredClone(
+                                            candidateLayout
+                                        )
+
+                                });
+
+                            if (
+
+                                Array.isArray(
+                                    areaRecovery?.attempts
+                                )
+
+                            ) {
+
+                                recoveryReport.attempts.push(
+
+                                    ...structuredClone(
+                                        areaRecovery.attempts
+                                    )
+
+                                );
+
+                            }
+
+                            if (
+                                isAcceptedRecovery(
+                                    areaRecovery
+                                )
+                            ) {
+
+                                candidateRecovery = {
+
+                                    ...areaRecovery,
+
+                                    correction: {
+
+                                        type:
+                                            "boundary_and_usable_area",
+
+                                        boundary:
+                                            boundaryRecovery.correction,
+
+                                        usableArea:
+                                            areaRecovery.correction ?? null
+
+                                    }
+
+                                };
+
+                            } else {
+
+                                candidateRecovery = null;
+
+                                boundaryAttempt.status =
+
+                                    areaRecovery?.isSuccessful === true
+
+                                        ? "invalid_recovery_result"
+
+                                        : areaRecovery?.status ??
+                                            "area_recovery_failed";
+
+                                recoveryReport.status =
+                                    boundaryAttempt.status;
+
+                            }
+
+                        }
+
+
+                        // ==========================
+                        // VERIFY FINAL CANDIDATE
+                        // ==========================
+
+                        if (
+                            isAcceptedRecovery(
+                                candidateRecovery
+                            )
+                        ) {
+
+                            const originalQuality =
+
+                                finalQualityReport
+                                    ?.isSuccessful === true &&
+
+                                Number.isFinite(
+                                    finalQualityReport.qualityScore
+                                )
+
+                                    ? finalQualityReport
+
+                                    : analyzeLayoutQuality({
+
+                                        blueprint:
+                                            structuredClone(
+                                                blueprint
+                                            ),
+
+                                        generatedLayout:
+                                            structuredClone(
+                                                finalLayout
+                                            ),
+
+                                        validationReport:
+                                            structuredClone(
+                                                finalValidationReport
+                                            )
+
+                                    });
+
+                            const qualityScoreLoss =
+
+                                originalQuality?.qualityScore -
+
+                                candidateRecovery
+                                    .qualityReport.qualityScore;
+
+                            if (
+
+                                originalQuality?.isSuccessful !== true ||
+
+                                !Number.isFinite(
+                                    qualityScoreLoss
+                                )
+
+                            ) {
+
+                                boundaryAttempt.status =
+                                    "quality_analysis_failed";
+
+                                recoveryReport.status =
+                                    boundaryAttempt.status;
+
+                            } else if (
+                                qualityScoreLoss > 5
+                            ) {
+
+                                boundaryAttempt.status =
+                                    "quality_score_loss_exceeded";
+
+                                boundaryAttempt.qualityScoreLoss =
+                                    qualityScoreLoss;
+
+                                recoveryReport.status =
+                                    boundaryAttempt.status;
+
+                            } else {
+
+                                acceptRecovery(
+                                    candidateRecovery
+                                );
+
+                                boundaryAttempt.status =
+                                    "recovered";
+
+                                boundaryAttempt.qualityScoreLoss =
+                                    qualityScoreLoss;
+
+                            }
+
+                        } else if (
+                            candidateRecovery !== null
+                        ) {
+
+                            boundaryAttempt.status =
+
+                                candidateArchitecture.status ??
+                                "architecture_not_ready";
+
+                            recoveryReport.status =
+                                boundaryAttempt.status;
+
+                        }
+
+                    }
+
+                }
+
+            } else if (
+                boundaryRecovery?.isSuccessful === true
+            ) {
+
+                boundaryAttempt.status =
+                    "invalid_boundary_recovery_result";
+
+                recoveryReport.status =
+                    boundaryAttempt.status;
+
+            }
+
+        } catch (error) {
+
+            boundaryAttempt.status =
+                "boundary_recovery_failed";
+
+            recoveryReport.status =
+                "boundary_recovery_failed";
+
+            console.error(
+                "Wall boundary recovery failed:",
+                {
+                    errorName:
+                        error?.name ?? "Error"
+                }
+            );
+
+        }
+
+    }
+
+
+    // ======================================
+    // 4. EXISTING USABLE AREA RECOVERY
+    // ======================================
+
+    else if (
+
+        !isArchitectureReady(
+            architecturalReport
+        ) &&
+
+        hasUsableAreaFailure(
+            architecturalReport
+        )
 
     ) {
 
@@ -259,6 +786,7 @@ const processArchitecturalLayout = async ({
                 });
 
             recoveryReport.status =
+
                 recovery?.status ??
                 "invalid_recovery_result";
 
@@ -272,55 +800,11 @@ const processArchitecturalLayout = async ({
 
                     : [];
 
-            // Only accept a fully validated
-            // and architecturally ready result.
+            if (
+                isAcceptedRecovery(recovery)
+            ) {
 
-            const recoveryAccepted =
-
-                recovery?.isSuccessful === true &&
-
-                recovery?.recovered === true &&
-
-                recovery.generatedLayout != null &&
-
-                recovery.validationReport
-                    ?.isValid === true &&
-
-                recovery.qualityReport
-                    ?.isSuccessful === true &&
-
-                isArchitectureReady(
-                    recovery.architecturalReport
-                );
-
-            if (recoveryAccepted) {
-
-                finalLayout =
-                    recovery.generatedLayout;
-
-                finalValidationReport =
-                    recovery.validationReport;
-
-                finalQualityReport =
-                    recovery.qualityReport;
-
-                architecturalReport =
-                    recovery.architecturalReport;
-
-                recoveryReport.recovered = true;
-
-                recoveryReport.status =
-                    "recovered";
-
-                recoveryReport.correction =
-
-                    recovery.correction != null
-
-                        ? structuredClone(
-                            recovery.correction
-                        )
-
-                        : null;
+                acceptRecovery(recovery);
 
             } else if (
                 recovery?.isSuccessful === true
@@ -360,9 +844,16 @@ const processArchitecturalLayout = async ({
 
     }
 
+
     // ======================================
-    // 4. VERIFY FINAL ARCHITECTURE
+    // 5. VERIFY FINAL ARCHITECTURE
     // ======================================
+
+    // Failed recovery does not replace the
+    // original validated layout or its reports.
+    //
+    // The original layout remains available
+    // for conceptual visualization.
 
     if (
         !isArchitectureReady(
@@ -376,8 +867,9 @@ const processArchitecturalLayout = async ({
 
     }
 
+
     // ======================================
-    // 5. OPTIONAL VASTU ANALYSIS
+    // 6. OPTIONAL VASTU ANALYSIS
     // ======================================
 
     if (blueprint.vastu?.enabled === true) {
@@ -437,9 +929,7 @@ const processArchitecturalLayout = async ({
 
         }
 
-        // Vastu is advisory.
-        // Its failure must not invalidate
-        // otherwise ready architectural geometry.
+        // Vastu remains advisory.
 
         architecturalReport = {
 
@@ -457,8 +947,9 @@ const processArchitecturalLayout = async ({
 
     }
 
+
     // ======================================
-    // 6. RETURN FINAL PROCESSING RESULT
+    // 7. RETURN FINAL PROCESSING RESULT
     // ======================================
 
     return finish(

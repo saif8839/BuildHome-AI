@@ -2338,7 +2338,36 @@
 
             assert.equal(stored.status, "failed");
 
-            assert.equal(stored.generatedLayout, null);
+            // Preserve usable geometry after finalization failure.
+
+            assert.ok(stored.generatedLayout);
+
+            assert.equal(
+                stored.validationReport?.isValid,
+                true
+            );
+
+            assert.ok(stored.architecturalReport);
+
+            assert.equal(
+                stored.architecturalReport.isReadyForBlueprint,
+                true
+            );
+
+            assert.equal(
+                stored.creditStatus,
+                "refunded"
+            );
+
+            assert.equal(
+                stored.creditsCharged,
+                0
+            );
+
+            assert.equal(
+                stored.is3DUnlocked,
+                false
+            );
 
             assert.ok(stored.generationMetadata);
 
@@ -2413,6 +2442,17 @@
         "36. Persists the architectural report",
         async () => {
             const architecturalResult = createArchitecturalResult();
+
+            const expectedArchitecturalReport = {
+                ...architecturalResult,
+                recoveryReport: {
+                    attempted: false,
+                    recovered: false,
+                    status: "not_required",
+                    correction: null,
+                    attempts: []
+                }
+            };
             const result = createSuccessfulResult();
 
             const harness = createHarness({
@@ -2437,13 +2477,11 @@
             );
 
             assert.deepEqual(
-                stored.architecturalReport,
-                architecturalResult
+                stored.architecturalReport, expectedArchitecturalReport
             );
 
             assert.deepEqual(
-                res.body.blueprint.architecturalReport,
-                architecturalResult
+                res.body.blueprint.architecturalReport, expectedArchitecturalReport
             );
         }
     );
@@ -2496,7 +2534,7 @@
 
 
     test(
-        "38. Preserves valid layout and refunds credits when architecture fails",
+        "38. Preserves valid layout and refunds credits after unexpected architectural exception",
 
         async () => {
 
@@ -2525,7 +2563,7 @@
 
             const stored = harness.getStoredBlueprint();
 
-            assert.equal(res.statusCode, 422);
+            assert.equal(res.statusCode, 500);
 
             assert.equal(stored.status, "failed");
 
@@ -2806,7 +2844,7 @@ test(
 
 
 test(
-    "45. Refunds credits when architecture is not ready",
+    "45. Charges three credits for valid layouts requiring architectural review",
     async () => {
 
         const harness = createHarness({
@@ -2835,19 +2873,64 @@ test(
 
         const stored = harness.getStoredBlueprint();
 
-        assert.equal(res.statusCode, 422);
+        assert.equal(res.statusCode, 200);
 
-        assert.equal(harness.getCreditBalance(), 25);
+        assert.equal(harness.getCreditBalance(), 22);
 
-        assert.equal(stored.status, "failed");
+        assert.equal(stored.status, "completed");
 
-        assert.equal(stored.creditStatus, "refunded");
+        assert.equal(stored.creditStatus, "charged");
 
-        assert.equal(stored.creditsCharged, 0);
+        assert.equal(stored.creditsCharged, 3);
 
-        assert.equal(harness.creditCalls.finalize.length, 0);
+        assert.equal(harness.creditCalls.finalize.length, 1);
 
-        assert.equal(harness.creditCalls.refund.length, 1);
+        assert.equal(harness.creditCalls.refund.length, 0);
+
+        assert.equal(harness.creditCalls.reserve.length, 1);
+
+        assert.equal(harness.generationCalls.length, 1);
+
+        assert.equal(res.body.creditsDeducted, 3);
+
+        assert.equal(res.body.reusedExistingLayout, false);
+
+        assert.equal(stored.creditReservedAt, null);
+
+        assert.equal(stored.is3DUnlocked, false);
+
+        assert.equal(stored.errorMessage, null);
+
+        assert.ok(stored.generatedLayout);
+
+        assert.ok(stored.generatedLayout.floors.length > 0);
+
+        assert.equal(stored.validationReport.isValid, true);
+
+        assert.equal(
+            stored.architecturalReport.isSuccessful,
+            true
+        );
+
+        assert.equal(
+            stored.architecturalReport.isRenderable,
+            true
+        );
+
+        assert.equal(
+            stored.architecturalReport.isReadyForBlueprint,
+            false
+        );
+
+        assert.equal(
+            stored.architecturalReport.status,
+            "requires_architectural_review"
+        );
+
+        assert.equal(
+            res.body.message,
+            "Blueprint generated successfully. Architectural review is required."
+        );
 
     }
 );

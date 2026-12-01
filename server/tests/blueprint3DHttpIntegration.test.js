@@ -1235,7 +1235,7 @@ test(
 
         assert.equal(
             response.body.message,
-            "Your account is inactive."
+           "Your account has been suspended"
         );
 
         await assertStillLocked(

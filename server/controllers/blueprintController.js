@@ -1,3 +1,4 @@
+import { processArchitecturalLayout } from "../services/architecturalProcessingService.js";
 
 import mongoose from "mongoose";
 import User from "../models/userModel.js";
@@ -719,6 +720,8 @@ const createGenerationHandlers = ({
 
         let architecturalReport = null;
 
+        let persistenceData = null;
+
         try {
 
             // 1. Verify authentication
@@ -953,14 +956,20 @@ const createGenerationHandlers = ({
 
             // 10. Architectural processing
 
-            architecturalReport = generationSuccessful
+            const processingResult = generationSuccessful
 
-                ? await buildArchitecturalReport({
+                ? await processArchitecturalLayout({
 
                     blueprint: lockedBlueprint.toObject(),
 
                     generatedLayout:
                         generationResult.generatedLayout,
+
+                    validationReport:
+                        generationResult.validationReport,
+
+                    qualityReport:
+                        generationResult.qualityReport ?? null,
 
                     generateArchitecture
 
@@ -968,9 +977,29 @@ const createGenerationHandlers = ({
 
                 : null;
 
+            architecturalReport =
+                processingResult?.architecturalReport ?? null;
+
+            if (architecturalReport && processingResult) {
+
+                architecturalReport = {
+
+                    ...architecturalReport,
+
+                    recoveryReport:
+                        processingResult.recoveryReport
+
+                };
+
+            }
+
             const architectureReady =
 
                 generationSuccessful &&
+
+                processingResult?.isSuccessful === true &&
+
+                processingResult.validationReport?.isValid === true &&
 
                 architecturalReport?.isSuccessful === true &&
 
@@ -978,24 +1007,78 @@ const createGenerationHandlers = ({
 
                 architecturalReport?.isReadyForBlueprint === true;
 
+            // Architectural readiness is advisory.
+            // Valid generated geometry determines completion.
+
+            const layoutReady =
+
+                generationSuccessful &&
+
+                processingResult?.validationReport?.isValid === true &&
+
+                processingResult.generatedLayout != null &&
+
+                Array.isArray(
+                    processingResult.generatedLayout.floors
+                ) &&
+
+                processingResult.generatedLayout.floors.length > 0 &&
+
+                processingResult.generatedLayout.floors.every(
+                    floor =>
+
+                        Array.isArray(floor?.spaces) &&
+
+                        floor.spaces.length > 0
+                ) &&
+
+                architecturalReport?.status !==
+                    "architectural_blueprint_failed";
+
+
             // 11. Prepare persistence data
 
-            const persistenceData = {
+            persistenceData = {
 
                 generatedLayout: generationSuccessful
 
-                    ? generationResult.generatedLayout
+                    ? processingResult.generatedLayout
 
                     : null,
 
                 validationReport:
-                    generationResult.validationReport ?? null,
+
+                    processingResult?.validationReport ??
+
+                    generationResult.validationReport ??
+
+                    null,
 
                 qualityReport:
-                    generationResult.qualityReport ?? null,
+
+                    processingResult?.qualityReport ??
+
+                    generationResult.qualityReport ??
+
+                    null,
 
                 optimizationReport:
-                    generationResult.optimizationReport ?? null,
+
+                    processingResult?.recoveryReport?.recovered === true &&
+
+                    generationResult.optimizationReport != null
+
+                        ? {
+
+                            ...generationResult.optimizationReport,
+
+                            appliesToFinalLayout: false,
+
+                            supersededByArchitecturalRecovery: true
+
+                        }
+
+                        : generationResult.optimizationReport ?? null,
 
                 architecturalReport,
 
@@ -1010,21 +1093,23 @@ const createGenerationHandlers = ({
 
                         : [],
 
-                errorMessage: architectureReady
+                errorMessage: layoutReady
 
                     ? null
 
-                    : generationSuccessful
+                    : architecturalReport?.status ===
+                        "architectural_blueprint_failed"
 
-                        ? "Architectural blueprint requires further review."
+                        ? "Architectural processing encountered an unexpected error."
 
                         : "Blueprint generation did not produce a valid layout."
 
             };
 
+
             // 12. Refund unsuccessful generation
 
-            if (!architectureReady) {
+            if (!layoutReady) {
 
                 const refundedBlueprint =
                     await refundCredits({
@@ -1054,7 +1139,14 @@ const createGenerationHandlers = ({
 
                 let responseStatus = 502;
 
-                if (retryable) {
+                if (
+                    architecturalReport?.status ===
+                        "architectural_blueprint_failed"
+                ) {
+
+                    responseStatus = 500;
+
+                } else if (retryable) {
 
                     responseStatus = 503;
 
@@ -1069,13 +1161,13 @@ const createGenerationHandlers = ({
 
                 return res.status(responseStatus).json({
 
-                    message: retryable
+                    message: responseStatus === 500
 
-                        ? "AI generation is temporarily unavailable. Credits refunded."
+                        ? "Architectural processing encountered an unexpected error. Credits refunded."
 
-                        : generationSuccessful
+                        : retryable
 
-                            ? "Architectural blueprint requires further review. Credits refunded."
+                            ? "AI generation is temporarily unavailable. Credits refunded."
 
                             : "Unable to generate a valid blueprint. Credits refunded.",
 
@@ -1122,8 +1214,11 @@ const createGenerationHandlers = ({
 
             return res.status(200).json({
 
-                message:
-                    "Architectural blueprint generated successfully.",
+                message: architectureReady
+
+                    ? "Architectural blueprint generated successfully."
+
+                    : "Blueprint generated successfully. Architectural review is required.",
 
                 reusedExistingLayout: false,
 
@@ -1164,29 +1259,30 @@ const createGenerationHandlers = ({
 
                         persistenceData: {
 
-                            generatedLayout: null,
+                            ...(persistenceData ?? {
 
-                            validationReport:
-                                generationResult?.validationReport ?? null,
+                                generatedLayout: null,
 
-                            qualityReport:
-                                generationResult?.qualityReport ?? null,
+                                validationReport: null,
 
-                            optimizationReport:
-                                generationResult?.optimizationReport ?? null,
+                                qualityReport: null,
 
-                            architecturalReport,
+                                optimizationReport: null,
 
-                            generationMetadata:
-                                generationResult?.metadata ?? null,
+                                architecturalReport: null,
 
-                            generationAttempts:
+                                generationMetadata:
+                                    generationResult?.metadata ?? null,
 
-                                Array.isArray(generationResult?.attempts)
+                                generationAttempts:
 
-                                    ? generationResult.attempts
+                                    Array.isArray(generationResult?.attempts)
 
-                                    : [],
+                                        ? generationResult.attempts
+
+                                        : []
+
+                            }),
 
                             errorMessage:
                                 "An unexpected error interrupted blueprint generation."
@@ -1364,7 +1460,7 @@ const createGenerationHandlers = ({
             // - Blueprint ownership
             // - Active user account
             // - Completed generation
-            // - Architectural readiness
+            // - Valid generated layout
             // - Finalized 2D credits
             // - Sufficient available credits
             // - Duplicate unlock protection

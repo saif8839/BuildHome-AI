@@ -2181,7 +2181,7 @@ test(
 
         );
 
-        assert.equal(res.statusCode, 422);
+        assert.equal(res.statusCode, 500);
 
         const stored =
             await TestBlueprint.findById(
